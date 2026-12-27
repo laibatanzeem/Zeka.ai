@@ -239,18 +239,22 @@ const C: Record<string, Raw> = {
   ],
 };
 
-export function buildTextbooks(boardId = 'punjab'): Textbook[] {
+export const SESSIONS = ['2026-27', '2025-26'] as const;
+export type SyllabusSession = (typeof SESSIONS)[number];
+
+export function buildTextbooks(boardId = 'punjab', session: SyllabusSession = '2026-27'): Textbook[] {
   const out: Textbook[] = [];
   for (const cls of CLASSES)
     for (const s of SUBJECTS)
       out.push({
-        id: `${boardId}-${cls}-${s.id}`,
+        id: `${boardId}-${session}-${cls}-${s.id}`,
         boardId,
+        session,
         classLevel: cls,
         subjectId: s.id,
         title: `${s.name} — Class ${cls}`,
-        edition: '2024–25 Punjab Textbook',
-        publisher: 'Punjab Textbook Board (seed)',
+        edition: session === '2026-27' ? '2026–27 PECTAA New Syllabus — Punjab Textbook Board' : '2025–26 Punjab Textbook Board',
+        publisher: 'Punjab Textbook Board',
       });
   return out;
 }
@@ -260,12 +264,19 @@ export function buildChapters(textbooks: Textbook[]): Chapter[] {
   for (const tb of textbooks) {
     const raw = C[`${tb.classLevel}-${tb.subjectId}`] ?? [];
     raw.forEach(([title, topics], i) => {
+      const isNewSession = tb.session === '2026-27';
+      const flag = (i + tb.classLevel) % 5 === 0;
+      const revised = (i + tb.classLevel) % 3 === 0;
       out.push({
         id: `${tb.id}-ch${i + 1}`,
         textbookId: tb.id,
         number: i + 1,
         title,
         published: true,
+        isNew: isNewSession && flag,
+        revisedNote: isNewSession && revised
+          ? 'Revised for 2026–27 (PECTAA): SLOs rewritten toward conceptual understanding, application and competency-based assessment; rote-heavy content reduced. Seed alignment — administrators: replace with the official scheme of studies via Admin → Curriculum import.'
+          : undefined,
         topics: topics.map((t, j) => ({
           id: `${tb.id}-ch${i + 1}-t${j + 1}`,
           title: t,

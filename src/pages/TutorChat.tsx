@@ -88,7 +88,7 @@ export default function TutorPage(ctx: AppCtx) {
       if (t.title === 'New chat' || t.title === 'New tutoring session') t.title = q.slice(0, 52);
       t.updatedAt = new Date().toISOString();
     });
-    const res = await askTutor(db, q, { classLevel: ctx.contextClass, subjectId: subject, language: ctx.language }, ctx.online);
+    const res = await askTutor(db, q, { classLevel: ctx.contextClass, subjectId: subject, language: ctx.language, curriculumSession: ctx.curriculumSession }, ctx.online);
     ctx.update((d) => {
       const t = d.tutorThreads.find((x) => x.id === tid)!;
       t.messages.push({ role: 'assistant', text: res.text, sources: res.sources, confidence: res.confidence, provider: res.provider, createdAt: new Date().toISOString() });

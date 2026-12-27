@@ -21,6 +21,7 @@ export interface TutorContext {
   subjectId?: SubjectId;
   chapterTitle?: string;
   language: Lang;
+  curriculumSession?: string;
 }
 export interface TutorResult {
   text: string;
@@ -101,6 +102,7 @@ export function retrieve(db: DB, query: string, ctx: TutorContext): RetrievedChu
   }
   // 3) topic guides — every topic in the books
   for (const g of buildTopicGuides(db)) {
+    if (ctx.curriculumSession && g.session !== ctx.curriculumSession) continue;
     if (ctx.classLevel && g.classLevel !== ctx.classLevel) continue;
     if (ctx.subjectId && g.subjectId !== ctx.subjectId) continue;
     let s = overlap(query, `${g.term} ${g.chapterTitle} ${g.body}`);
@@ -112,6 +114,7 @@ export function retrieve(db: DB, query: string, ctx: TutorContext): RetrievedChu
   // 4) chapters + question bank
   for (const ch of db.chapters) {
     const tb = db.textbooks.find((t) => t.id === ch.textbookId);
+    if (ctx.curriculumSession && tb?.session !== ctx.curriculumSession) continue;
     if (ctx.classLevel && tb?.classLevel !== ctx.classLevel) continue;
     if (ctx.subjectId && tb?.subjectId !== ctx.subjectId) continue;
     const topics = ch.topics.map((t) => t.title).join(', ');
@@ -182,7 +185,7 @@ export function wantsTest(query: string): boolean {
 
 function pickChapterForTest(db: DB, query: string, ctx: TutorContext): { chapterTitle: string; classLevel: number; subjectId: SubjectId } | null {
   const subjectId = ctx.subjectId ?? 'physics';
-  const tb = db.textbooks.find((t) => t.subjectId === subjectId && (!ctx.classLevel || t.classLevel === ctx.classLevel));
+  const tb = db.textbooks.find((t) => t.subjectId === subjectId && (!ctx.classLevel || t.classLevel === ctx.classLevel) && (!ctx.curriculumSession || t.session === ctx.curriculumSession)) ?? db.textbooks.find((t) => t.subjectId === subjectId && (!ctx.classLevel || t.classLevel === ctx.classLevel));
   const classLevel = tb?.classLevel ?? ctx.classLevel ?? 11;
   const chs = db.chapters.filter((c) => c.textbookId === tb?.id);
   if (!chs.length) return null;
@@ -256,9 +259,10 @@ export async function askTutor(db: DB, query: string, ctx: TutorContext, online:
 /** Chapter notes generator used by Learn views — assembled from topics + definitions (no invented references). */
 export function chapterNotes(db: DB, chapter: Chapter): { topic: string; body: string; defs: string[] }[] {
   const guides = buildTopicGuides(db);
+  const chTb = db.textbooks.find((t) => t.id === chapter.textbookId);
   return chapter.topics.map((t) => {
     const defs = allDefinitions(db).filter((d) => d.chapterTitle === chapter.title || overlap(t.title, `${d.term} ${d.definition}`) >= 4);
-    const guide = guides.find((g) => g.term === t.title && g.chapterTitle === chapter.title);
+    const guide = guides.find((g) => g.term === t.title && g.chapterTitle === chapter.title && (!chTb || g.session === chTb.session));
     const body = defs.length
       ? defs.map((d) => `**${d.term}** (${d.urdu}) — ${d.definition}`).join('\n\n')
       : (guide?.body ?? `Study "${t.title}" through its learning outcomes below, then attempt the practice questions for this chapter. Key idea: ${t.outcomes[0] ?? ''}`);

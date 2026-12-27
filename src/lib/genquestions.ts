@@ -30,7 +30,7 @@ function shuffle<T>(arr: T[]): T[] {
 interface TopicRef { title: string; chapterTitle: string; outcomes: string[] }
 
 function topicsFor(db: DB, classLevel: number, subjectId: SubjectId, chapterTitles: string[]): TopicRef[] {
-  const tb = db.textbooks.find((t) => t.classLevel === classLevel && t.subjectId === subjectId);
+  const tb = db.textbooks.find((t) => t.classLevel === classLevel && t.subjectId === subjectId && t.session === '2026-27') ?? db.textbooks.find((t) => t.classLevel === classLevel && t.subjectId === subjectId);
   if (!tb) return [];
   const chs = db.chapters.filter((c) => c.textbookId === tb.id && (chapterTitles.length === 0 || chapterTitles.includes(c.title)));
   const refs: TopicRef[] = [];
@@ -55,7 +55,7 @@ function mcqFromFormula(f: FormulaCard, all: FormulaCard[], classLevel: number, 
 }
 
 function mcqChapterMatch(t: TopicRef, db: DB, classLevel: number, subjectId: SubjectId): Question {
-  const tb = db.textbooks.find((x) => x.classLevel === classLevel && x.subjectId === subjectId);
+  const tb = db.textbooks.find((x) => x.classLevel === classLevel && x.subjectId === subjectId && x.session === '2026-27') ?? db.textbooks.find((x) => x.classLevel === classLevel && x.subjectId === subjectId);
   const others = shuffle(db.chapters.filter((c) => c.textbookId === tb?.id && c.title !== t.chapterTitle).map((c) => c.title)).slice(0, 3);
   const options = shuffle([t.chapterTitle, ...others]);
   return baseQuestion({

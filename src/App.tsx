@@ -39,6 +39,8 @@ export default function App() {
   const [toastMsg, setToastMsg] = useState('');
   const toastTimer = useRef<number | undefined>(undefined);
   const [contextClass, setContextClass] = useState(11);
+  const [curriculumSession, setCurriculumSessionState] = useState<string>(() => { try { return localStorage.getItem('zeka_curriculum_session') || '2026-27'; } catch { return '2026-27'; } });
+  const setCurriculumSession = (s: string) => { setCurriculumSessionState(s); try { localStorage.setItem('zeka_curriculum_session', s); } catch { /* ignore */ } };
   const [contextSubject, setContextSubject] = useState<SubjectId | 'all'>('all');
   const [language, setLanguage] = useState<Lang>('en');
   const [onlineSim, setOnlineSim] = useState<boolean | null>(null);
@@ -97,11 +99,11 @@ export default function App() {
   const ctx: AppCtx = useMemo(() => ({
     db, user: user!, update, toast,
     go: (p, pr) => { setPage(p); setParam(pr); setMobileNav(false); window.scrollTo({ top: 0 }); },
-    page, param, contextClass, setContextClass, contextSubject, setContextSubject,
+    page, param, curriculumSession, setCurriculumSession, contextClass, setContextClass, contextSubject, setContextSubject,
     language,
     setLanguage: (l) => { setLanguage(l); if (user) update((d) => { const u = d.users.find((x) => x.id === user.id); if (u) u.language = l; }); },
     online, setOnlineSim, logout,
-  }), [db, user, page, param, contextClass, contextSubject, language, online, update, toast]); // eslint-disable-line
+  }), [db, user, page, param, curriculumSession, contextClass, contextSubject, language, online, update, toast]); // eslint-disable-line
 
   if (!user) {
     return (
@@ -176,6 +178,11 @@ export default function App() {
           <b style={{ fontSize: 15 }}>{NAV.find((n) => n.id === page)?.label ?? 'Zekâ AI'}</b>
           <span style={{ flex: 1 }} />
           <span className="chip chip-blue">Punjab Board</span>
+          <select className="input" style={{ width: 'auto', padding: '7px 10px', fontSize: 13, fontWeight: 650 }} value={curriculumSession} title="Syllabus session (PECTAA)"
+            onChange={(e) => { setCurriculumSession(e.target.value); toast(`Syllabus switched to ${e.target.value === '2026-27' ? '2026–27 (New PECTAA)' : '2025–26'} — textbooks, tests & tutor updated.`); }}>
+            <option value="2026-27">2026–27 Syllabus</option>
+            <option value="2025-26">2025–26 Syllabus</option>
+          </select>
           <select className="input" style={{ width: 'auto', padding: '7px 10px', fontSize: 13 }} value={contextClass} onChange={(e) => setContextClass(Number(e.target.value))}>
             {[9, 10, 11, 12].map((c) => <option key={c} value={c}>Class {c}</option>)}
           </select>

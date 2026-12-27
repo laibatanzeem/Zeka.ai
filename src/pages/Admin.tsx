@@ -16,7 +16,7 @@ export function AdminPage(ctx: AppCtx) {
   const [newTopic, setNewTopic] = useState('');
   const [targetChapter, setTargetChapter] = useState('');
 
-  const tb = db.textbooks.find((t) => t.classLevel === cls && t.subjectId === subject);
+  const tb = db.textbooks.find((t) => t.classLevel === cls && t.subjectId === subject && t.session === ctx.curriculumSession);
   const chapters = db.chapters.filter((c) => c.textbookId === tb?.id).sort((a, b) => a.number - b.number);
   const flagged: { threadTitle: string; userName: string; text: string; threadId: string; idx: number }[] = [];
   db.tutorThreads.forEach((t) => t.messages.forEach((m, i) => { if (m.flagged) flagged.push({ threadTitle: t.title, userName: db.users.find((u) => u.id === t.userId)?.name ?? 'User', text: m.text.slice(0, 220), threadId: t.id, idx: i }); }));
@@ -35,7 +35,7 @@ export function AdminPage(ctx: AppCtx) {
   const importCurriculum = () => {
     const parsed = parseCurriculumText(impText);
     if (!parsed.length) { ctx.toast('Paste syllabus lines first — one chapter per line.'); return; }
-    const tb = db.textbooks.find((t) => t.classLevel === impClass && t.subjectId === impSubject);
+    const tb = db.textbooks.find((t) => t.classLevel === impClass && t.subjectId === impSubject && t.session === ctx.curriculumSession);
     if (!tb) { ctx.toast('No textbook found for that class/subject.'); return; }
     ctx.update((d) => {
       let n = d.chapters.filter((c) => c.textbookId === tb.id).length;
@@ -151,6 +151,14 @@ export function AdminPage(ctx: AppCtx) {
               <div><label className="flabel">Subject</label>
                 <select className="input" value={subject} onChange={(e) => setSubject(e.target.value as SubjectId)}>{SUBJECTS.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></div>
             </div>
+            <div style={{ marginTop: 10, display: 'flex', gap: 10, alignItems: 'end', flexWrap: 'wrap' }}>
+              <div><label className="flabel">Syllabus session</label>
+                <select className="input" style={{ width: 230 }} value={ctx.curriculumSession} onChange={(e) => ctx.setCurriculumSession(e.target.value)}>
+                  <option value="2026-27">2026–27 — New PECTAA syllabus</option>
+                  <option value="2025-26">2025–26</option>
+                </select></div>
+              <span className="muted small">Switching session changes every textbook, chapter test & paper here.</span>
+            </div>
             <p className="muted small" style={{ marginTop: 10 }}>Textbook: <b style={{ color: '#101A35' }}>{tb?.title}</b> · {tb?.edition}. Chapters are data — publish, edit or replace editions without touching application code.</p>
           </div>
           <div className="grid g2" style={{ alignItems: 'start' }}>
@@ -158,7 +166,7 @@ export function AdminPage(ctx: AppCtx) {
               <b>Chapters — {subjectName(subject)}, Class {cls}</b>
               {chapters.map((ch) => (
                 <div key={ch.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, padding: '10px 0', borderBottom: '1px solid #EEF1FB', fontSize: 13.5 }}>
-                  <span><b>{ch.number}. {ch.title}</b><br /><span className="muted small">{ch.topics.length} topics · {db.questions.filter((q) => q.chapterId === ch.id).length} questions</span></span>
+                  <span><b>{ch.number}. {ch.title}</b><br /><span className="muted small">{ch.topics.length} topics · {db.questions.filter((q) => q.chapterId === ch.id).length} questions</span>{ch.isNew && <span className="chip chip-violet" style={{ marginLeft: 6 }}>New 2026–27</span>}{ch.revisedNote && !ch.isNew && <span className="chip chip-blue" style={{ marginLeft: 6 }}>Revised</span>}</span>
                   <button className={`btn btn-sm ${ch.published ? 'chip-good' : 'chip-warn'}`} style={{ border: 0 }} onClick={() => ctx.update((d) => { const x = d.chapters.find((y) => y.id === ch.id)!; x.published = !x.published; }, ch.published ? 'Chapter unpublished.' : 'Chapter published.')}>{ch.published ? 'Published' : 'Draft'}</button>
                 </div>
               ))}

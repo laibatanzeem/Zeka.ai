@@ -2,7 +2,7 @@
    in backend/; in the browser it persists to localStorage and syncs attempts made
    offline when connectivity returns. No student data leaves the device except via
    the provider-independent API layer. */
-import type { DB, Institution } from './types';
+import type { DB, Institution, Textbook } from './types';
 import { BOARDS, DEFINITIONS, buildChapters, buildTextbooks } from './curriculum';
 import { attachChapterIds, buildQuestions } from './questions';
 
@@ -19,7 +19,7 @@ const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(3
 export { uid };
 
 export function seedDB(): DB {
-  const textbooks = buildTextbooks('punjab');
+  const textbooks = [...buildTextbooks('punjab', '2026-27'), ...buildTextbooks('punjab', '2025-26')];
   const chapters = buildChapters(textbooks);
   const tbMap = new Map(textbooks.map((t) => [t.id, { classLevel: t.classLevel, subjectId: t.subjectId, title: '', textbookId: t.id }]));
   const questions = attachChapterIds(buildQuestions([], tbMap), chapters, textbooks);
@@ -75,7 +75,18 @@ export function loadDB(): DB {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const db = JSON.parse(raw) as DB;
-      if (db && db.users && db.chapters) return db;
+      if (db && db.users && db.chapters) {
+        // Forward migration: pre-2026-27 demo DBs have no session on textbooks.
+        // Keep all existing data/progress as the 2025-26 set and add the 2026-27 set alongside.
+        if (db.textbooks?.length && !('session' in db.textbooks[0])) {
+          db.textbooks.forEach((t) => { (t as Textbook).session = '2025-26'; });
+          const fresh26 = buildTextbooks('punjab', '2026-27');
+          db.textbooks = [...fresh26, ...db.textbooks];
+          db.chapters = [...buildChapters(fresh26), ...db.chapters];
+          saveDB(db);
+        }
+        return db;
+      }
     }
   } catch { /* fall through to seed */ }
   const db = seedDB();

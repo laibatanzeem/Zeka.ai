@@ -64,3 +64,29 @@ describe('chapter attachment', () => {
     expect(attached.some((q) => q.chapterId)).toBe(true);
   });
 });
+
+
+describe('2026-27 PECTAA syllabus preparation', () => {
+  it('both syllabus sessions exist per class×subject, 2026-27 is the default edition', () => {
+    const db = seedDB();
+    expect(db.textbooks.filter((t) => t.session === '2026-27')).toHaveLength(24);
+    expect(db.textbooks.filter((t) => t.session === '2025-26')).toHaveLength(24);
+    const tb26 = db.textbooks.find((t) => t.session === '2026-27' && t.classLevel === 11 && t.subjectId === 'physics');
+    expect(tb26?.edition).toContain('2026–27');
+    expect(tb26?.edition).toContain('PECTAA');
+  });
+
+  it('2026-27 chapters carry revised/new flags; 2025-26 chapters do not', () => {
+    const db = seedDB();
+    const tbMap = new Map(db.textbooks.map((t) => [t.id, t]));
+    const ch26 = db.chapters.filter((c) => tbMap.get(c.textbookId)?.session === '2026-27');
+    const ch25 = db.chapters.filter((c) => tbMap.get(c.textbookId)?.session === '2025-26');
+    expect(ch26.some((c) => c.revisedNote)).toBe(true);
+    expect(ch26.some((c) => c.isNew)).toBe(true);
+    expect(ch25.every((c) => !c.isNew && !c.revisedNote)).toBe(true);
+    // every 2026-27 textbook still has full chapter/topic structure
+    for (const tb of db.textbooks.filter((t) => t.session === '2026-27')) {
+      expect(db.chapters.some((c) => c.textbookId === tb.id), tb.id).toBe(true);
+    }
+  });
+});

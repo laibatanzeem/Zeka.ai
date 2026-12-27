@@ -119,6 +119,7 @@ const SCAFFOLD: Record<SubjectId, string> = {
 
 export interface TopicGuide {
   term: string;
+  session: string;
   subjectId: SubjectId;
   classLevel: number;
   chapterTitle: string;
@@ -139,7 +140,7 @@ export function buildTopicGuides(db: DB): TopicGuide[] {
         `By the end of this topic you should be able to: ${topic.outcomes.join(' ')} ` +
         `${SCAFFOLD[tb.subjectId]} ` +
         `Study tip: read the chapter notes in Learn, ask the tutor to explain “${topic.title}” in simple words, then attempt its practice questions — ${topic.minutes} minutes is the guide time for this topic.`;
-      out.push({ term: topic.title, subjectId: tb.subjectId, classLevel: tb.classLevel, chapterTitle: ch.title, body, outcomes: topic.outcomes });
+      out.push({ term: topic.title, session: tb.session, subjectId: tb.subjectId, classLevel: tb.classLevel, chapterTitle: ch.title, body, outcomes: topic.outcomes });
     }
   }
   return out;

@@ -58,6 +58,7 @@ class Textbook(Base):
     __tablename__ = "textbooks"
     id = Column(String, primary_key=True, default=uid)
     board_id = Column(String, ForeignKey("boards.id"), nullable=False)
+    session = Column(String, default="2026-27")  # syllabus module/session, e.g. 2026-27 PECTAA new syllabus
     class_level = Column(Integer, nullable=False)
     subject_id = Column(String, nullable=False)
     title = Column(String, nullable=False)

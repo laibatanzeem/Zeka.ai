@@ -52,6 +52,8 @@ export interface Subject {
 export interface Textbook {
   id: string;
   boardId: string;
+  /** syllabus session/module this edition belongs to, e.g. '2026-27' (PECTAA new syllabus) */
+  session: string;
   classLevel: number;
   subjectId: SubjectId;
   title: string;
@@ -73,6 +75,9 @@ export interface Chapter {
   title: string;
   topics: Topic[];
   published: boolean;
+  /** set when this chapter was added/revised in a newer syllabus session (seed alignment — replace via official import) */
+  revisedNote?: string;
+  isNew?: boolean;
 }
 
 export interface Definition {

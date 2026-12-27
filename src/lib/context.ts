@@ -11,6 +11,9 @@ export interface AppCtx {
   param?: string;
   contextClass: number;
   setContextClass: (n: number) => void;
+  /** active syllabus session/module, e.g. '2026-27' PECTAA new syllabus (default) */
+  curriculumSession: string;
+  setCurriculumSession: (s: string) => void;
   contextSubject: SubjectId | 'all';
   setContextSubject: (s: SubjectId | 'all') => void;
   language: Lang;

@@ -111,7 +111,7 @@ export default function ScanLearnPage(ctx: AppCtx) {
   };
 
   const subjectChapters = useMemo(() => {
-    const tb = db.textbooks.find((t) => t.classLevel === cls && t.subjectId === subject);
+    const tb = db.textbooks.find((t) => t.classLevel === cls && t.subjectId === subject && t.session === ctx.curriculumSession);
     return db.chapters.filter((c) => c.textbookId === tb?.id).length;
   }, [db.textbooks, db.chapters, cls, subject]); // eslint-disable-line
 

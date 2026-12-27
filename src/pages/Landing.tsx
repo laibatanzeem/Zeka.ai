@@ -30,7 +30,7 @@ const PERKS = [
   'Every textbook topic explained — tutor trained on the full Classes 9–12 syllabus',
   'Create a test from any chapter in seconds — edit, approve, export DOCX/PDF',
   'Works offline: downloaded packs + on-device tutor, syncs when you reconnect',
-  'English, Urdu & Roman Urdu · Punjab Board first, more boards next',
+  'English, Urdu & Roman Urdu · PECTAA 2026–27 syllabus first, more boards next',
 ];
 
 function GoogleG({ size = 18 }: { size?: number }) {
@@ -134,7 +134,7 @@ export default function Landing({ db, onLogin, onRegister, toast }: Props) {
       <header style={{ background: '#fff', borderBottom: '1px solid #E4E8F2', padding: '12px 30px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, position: 'sticky', top: 0, zIndex: 30 }}>
         <Logo />
         <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-          <span className="chip chip-blue">Punjab Board · Classes 9–12</span>
+          <span className="chip chip-blue">PECTAA 2026–27 Syllabus · Classes 9–12</span>
           <span className="chip">English · اردو · Roman Urdu</span>
           <a className="btn btn-p btn-sm" href="#demos">Try a demo</a>
         </div>

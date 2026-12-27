@@ -187,7 +187,7 @@ def curriculum(db: Session = Depends(get_db), user: models.User = Depends(securi
     topics = db.query(models.Topic).all()
     return {
         "boards": [{"id": b.id, "country": b.country, "name": b.name, "level": b.level} for b in db.query(models.Board).all()],
-        "textbooks": [{"id": t.id, "board_id": t.board_id, "class_level": t.class_level, "subject_id": t.subject_id, "title": t.title, "edition": t.edition} for t in textbooks],
+        "textbooks": [{"id": t.id, "board_id": t.board_id, "session": getattr(t, "session", "2026-27"), "class_level": t.class_level, "subject_id": t.subject_id, "title": t.title, "edition": t.edition} for t in textbooks],
         "chapters": [{"id": c.id, "textbook_id": c.textbook_id, "number": c.number, "title": c.title,
                       "topics": [{"id": t.id, "title": t.title, "outcomes": t.outcomes, "minutes": t.minutes}
                                  for t in topics if t.chapter_id == c.id]} for c in chapters],

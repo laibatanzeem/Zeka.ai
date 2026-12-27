@@ -75,7 +75,7 @@ export function PaperPage(ctx: AppCtx) {
   const [withKey, setWithKey] = useState(true);
   const [savedIds, setSavedIds] = useState<string[]>([]);
 
-  const tb = db.textbooks.find((t) => t.classLevel === cls && t.subjectId === subject);
+  const tb = db.textbooks.find((t) => t.classLevel === cls && t.subjectId === subject && t.session === ctx.curriculumSession);
   const chapters = db.chapters.filter((c) => c.textbookId === tb?.id);
 
   const generate = () => {
@@ -219,7 +219,7 @@ export function LessonPage(ctx: AppCtx) {
   const [chapterTitle, setChapterTitle] = useState('');
   const [topicTitle, setTopicTitle] = useState('');
   const [duration, setDuration] = useState('40 minutes');
-  const tb = db.textbooks.find((t) => t.classLevel === cls && t.subjectId === subject);
+  const tb = db.textbooks.find((t) => t.classLevel === cls && t.subjectId === subject && t.session === ctx.curriculumSession);
   const chapters = db.chapters.filter((c) => c.textbookId === tb?.id);
   const chapter = chapters.find((c) => c.title === chapterTitle) ?? chapters[0];
   const mine = db.lessonPlans.filter((l) => l.ownerId === user.id);

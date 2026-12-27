@@ -21,13 +21,19 @@ def ensure_columns():
     from sqlalchemy import inspect, text
 
     insp = inspect(engine)
-    if "users" in insp.get_table_names():
-        cols = {c["name"] for c in insp.get_columns("users")}
-        missing = {"auth_provider": "VARCHAR DEFAULT 'password'", "picture": "VARCHAR"}
-        with engine.begin() as conn:
+    tables = insp.get_table_names()
+    additions = {
+        "users": {"auth_provider": "VARCHAR DEFAULT 'password'", "picture": "VARCHAR"},
+        "textbooks": {"session": "VARCHAR DEFAULT '2026-27'"},
+    }
+    with engine.begin() as conn:
+        for table, missing in additions.items():
+            if table not in tables:
+                continue
+            cols = {c["name"] for c in insp.get_columns(table)}
             for name, ddl in missing.items():
                 if name not in cols:
-                    conn.execute(text(f"ALTER TABLE users ADD COLUMN {name} {ddl}"))
+                    conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}"))
 
 
 def get_db():

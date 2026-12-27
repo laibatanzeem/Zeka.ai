@@ -50,7 +50,7 @@ export function StudentDashboard(ctx: AppCtx) {
           <SectionTitle title="Your subjects" sub="Classes 9–12 · six subjects · board → textbook → chapter → topic" />
           <div className="grid g3">
             {SUBJECTS.map((s) => {
-              const tb = db.textbooks.find((t) => t.subjectId === s.id && t.classLevel === (user.classLevel ?? ctx.contextClass));
+              const tb = db.textbooks.find((t) => t.subjectId === s.id && t.classLevel === (user.classLevel ?? ctx.contextClass) && t.session === ctx.curriculumSession);
               const chs = db.chapters.filter((c) => c.textbookId === tb?.id);
               const smine = mcq.filter((a) => a.subjectId === s.id);
               const sacc = smine.length ? Math.round((smine.filter((a) => a.correct).length / smine.length) * 100) : null;
@@ -109,7 +109,7 @@ export function LearnPage(ctx: AppCtx) {
   const { db, user } = ctx;
   const cls = ctx.contextClass;
   const subject = ctx.contextSubject === 'all' ? (SUBJECTS[0].id as SubjectId) : ctx.contextSubject;
-  const tb = db.textbooks.find((t) => t.classLevel === cls && t.subjectId === subject);
+  const tb = db.textbooks.find((t) => t.classLevel === cls && t.subjectId === subject && t.session === ctx.curriculumSession);
   const chapters = db.chapters.filter((c) => c.textbookId === tb?.id).sort((a, b) => a.number - b.number);
   const [openCh, setOpenCh] = useState<string | undefined>(undefined);
   const [notesFor, setNotesFor] = useState<string | null>(null);
@@ -170,7 +170,7 @@ export function LearnPage(ctx: AppCtx) {
                 <div style={{ display: 'flex', gap: 13, alignItems: 'center' }}>
                   <span style={{ width: 42, height: 42, borderRadius: 12, background: 'linear-gradient(135deg,#4169F5,#7657E8)', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800 }}>{ch.number}</span>
                   <div>
-                    <b style={{ fontSize: 16 }}>{ch.title}</b>
+                    <b style={{ fontSize: 16 }}>{ch.title}</b>{ch.isNew && <span className="chip chip-violet" style={{ marginLeft: 8 }}>New in 2026–27</span>}{ch.revisedNote && !ch.isNew && <span className="chip chip-blue" style={{ marginLeft: 8 }}>Revised 2026–27</span>}
                     <div className="muted small">{ch.topics.length} topics · {qs} practice questions · {done}/{ch.topics.length} completed</div>
                   </div>
                 </div>
