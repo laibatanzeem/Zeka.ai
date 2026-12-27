@@ -123,7 +123,7 @@ export default function TutorPage(ctx: AppCtx) {
         });
       } else {
         const bd = breakDownLesson(text, file.name.replace(/\.[^.]+$/, ''));
-        const qs = generateQuestionsFromText(text, { classLevel: ctx.contextClass, subjectId: subject, docTitle: bd.title }, { mcq: 6, short: 2, conceptual: 1, long: 1, numerical: 1 });
+        const qs = generateQuestionsFromText(text, { classLevel: ctx.contextClass, subjectId: subject, docTitle: bd.title }, { mcq: 10, short: 2, conceptual: 1, long: 1, numerical: 1 });
         const lines: string[] = [
           `**I read your page: “${bd.title}”** (${subjectName(subject)}, Class ${ctx.contextClass})`,
           bd.overview,
@@ -232,18 +232,7 @@ export default function TutorPage(ctx: AppCtx) {
               </div>
             ))}
           </div>
-          <div style={{ borderTop: '1px solid #E4E8F2', padding: 14 }}>
-            <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: '.06em', textTransform: 'uppercase', color: '#66708A', marginBottom: 8 }}>Other features</div>
-            <div style={{ display: 'grid', gap: 6 }}>
-              <button className="btn btn-ghost btn-sm" style={{ justifyContent: 'flex-start' }} onClick={() => cameraRef.current?.click()}><Icon n="present" size={15} /> 📷 Scan a book page</button>
-              <button className="btn btn-ghost btn-sm" style={{ justifyContent: 'flex-start' }} onClick={() => ctx.go('scan')}><Icon n="book" size={15} /> Scan & Learn (full lesson)</button>
-              <button className="btn btn-ghost btn-sm" style={{ justifyContent: 'flex-start' }} onClick={() => send(`Create a practice test from ${subjectName(subject)} Class ${ctx.contextClass}`)}><Icon n="clip" size={15} /> Create a chapter test</button>
-              <button className="btn btn-ghost btn-sm" style={{ justifyContent: 'flex-start' }} onClick={() => send(`Give me the formula sheet for ${subjectName(subject)} Class ${ctx.contextClass}`)}><Icon n="layers" size={15} /> Formula sheet</button>
-              <button className="btn btn-ghost btn-sm" style={{ justifyContent: 'flex-start' }} onClick={() => ctx.go('practice')}><Icon n="trend" size={15} /> Practice Lab</button>
-              <button className="btn btn-ghost btn-sm" style={{ justifyContent: 'flex-start' }} onClick={() => ctx.go('learn')}><Icon n="grad" size={15} /> Zekâ Learn chapters</button>
-            </div>
-          </div>
-        </aside>
+                  </aside>
 
         {/* ---------- CENTRE: chat ---------- */}
         <main className="card chat-main">
@@ -260,7 +249,6 @@ export default function TutorPage(ctx: AppCtx) {
             <select className="input" style={{ width: 'auto', padding: '7px 10px', fontSize: 13 }} value={ctx.contextClass} onChange={(e) => ctx.setContextClass(Number(e.target.value))}>
               {[9, 10, 11, 12].map((c) => <option key={c} value={c}>Class {c}</option>)}
             </select>
-            <button className="btn btn-p btn-sm" onClick={newChat}><Icon n="chat" size={14} /> New</button>
           </div>
 
           <div ref={scrollRef} className="chat-scroll">
@@ -275,7 +263,7 @@ export default function TutorPage(ctx: AppCtx) {
                   <button className="card" style={{ padding: 14, textAlign: 'left', cursor: 'pointer' }} onClick={() => cameraRef.current?.click()}>
                     <b>📷 Scan a book page</b><div className="muted small" style={{ marginTop: 3, lineHeight: 1.5 }}>Photo → lesson breakdown + test</div>
                   </button>
-                  {SUGGESTED_PROMPTS.slice(0, 5).map((p) => (
+                  {SUGGESTED_PROMPTS.slice(0, 3).map((p) => (
                     <button key={p} className="card" style={{ padding: 14, textAlign: 'left', cursor: 'pointer' }} onClick={() => send(p)}>
                       <b style={{ fontSize: 13.5 }}>{p}</b><div className="muted small" style={{ marginTop: 3 }}>Tap to ask →</div>
                     </button>
@@ -337,9 +325,7 @@ export default function TutorPage(ctx: AppCtx) {
                 <button type="button" className="send-btn" title="Send (Enter)" disabled={!query.trim()} onClick={() => void send()}><Icon n="chev" size={19} /></button>
               )}
             </div>
-            <p className="muted" style={{ fontSize: 11.5, margin: '8px 4px 0', textAlign: 'center' }}>
-              📷 attach a page → Zekâ breaks it down, teaches it &amp; creates a test · Enter ↵ to send, Shift+Enter for new line · Answers cite your textbook; AI can be wrong — report anything suspicious.
-            </p>
+            <p className="muted" style={{ fontSize: 11.5, margin: '8px 4px 0', textAlign: 'center' }}>Zekâ cites your textbook · Enter ↵ to send</p>
           </div>
         </main>
       </div>

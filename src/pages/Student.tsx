@@ -33,7 +33,6 @@ export function StudentDashboard(ctx: AppCtx) {
           <div style={{ display: 'flex', gap: 10, marginTop: 18, flexWrap: 'wrap' }}>
             <button className="btn btn-p" onClick={() => ctx.go('tutor')}><Icon n="chat" size={17} /> Ask AI Tutor</button>
             <button className="btn" style={{ background: 'rgba(255,255,255,.12)', color: '#fff' }} onClick={() => ctx.go('practice')}><Icon n="clip" size={17} /> Practice MCQs</button>
-            <button className="btn" style={{ background: 'rgba(255,255,255,.12)', color: '#fff' }} onClick={() => ctx.go('learn')}><Icon n="book" size={17} /> Continue Learning</button>
             <button className="btn" style={{ background: '#fff', color: '#101A35' }} onClick={() => ctx.go('scan')}><Icon n="present" size={17} /> 📷 Scan a book page</button>
           </div>
         </div>
@@ -315,151 +314,254 @@ export function PracticePage(ctx: AppCtx) {
   const cls = ctx.contextClass;
   const subject = (ctx.contextSubject === 'all' ? 'physics' : ctx.contextSubject) as SubjectId;
   const [pool, setPool] = useState<Question[] | null>(null);
+  const [phase, setPhase] = useState<'mcq' | 'written'>('written');
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [mcqSubmitted, setMcqSubmitted] = useState(false);
   const [idx, setIdx] = useState(0);
-  const [sel, setSel] = useState('');
   const [typed, setTyped] = useState('');
   const [result, setResult] = useState<{ ok: boolean | null; feedback: string; points: number } | null>(null);
   const [seconds, setSeconds] = useState(0);
   const [timed, setTimed] = useState(false);
   const [poolChapter, setPoolChapter] = useState<string | undefined>(undefined);
 
-  // Arriving from Learn → "Chapter test": build that chapter's test immediately
-  // (bank questions first, topic-guide generation fills any gaps — any chapter works).
+  const mcqQs = pool?.filter((q) => q.type === 'mcq') ?? [];
+  const writtenQs = pool?.filter((q) => q.type !== 'mcq') ?? [];
+  const answeredCount = mcqQs.filter((q) => answers[q.id]).length;
+  const mcqScore = mcqQs.filter((q) => scoreObjective(answers[q.id] ?? '', q.answer)).length;
+
+  React.useEffect(() => {
+    if (!pool || !timed || result || (phase === 'mcq' && mcqSubmitted)) return;
+    const id = setInterval(() => setSeconds((s) => s + 1), 1000);
+    return () => clearInterval(id);
+  }, [pool, timed, result, phase, mcqSubmitted]);
+
+  const beginPool = (qs: Question[], ph: 'mcq' | 'written', label?: string) => {
+    setPool(qs); setPhase(ph); setAnswers({}); setMcqSubmitted(false);
+    setIdx(0); setTyped(''); setResult(null); setSeconds(0); setPoolChapter(label);
+  };
+
+  /** At least 10 MCQs per test: bank first, topic-guide generation tops up. */
+  const buildMcqSet = (classLevel: number, subjectId: SubjectId, chapterTitles: string[], target = 10): Question[] => {
+    const bank = db.questions.filter((q) => q.type === 'mcq' && q.classLevel === classLevel && q.subjectId === subjectId && (chapterTitles.length === 0 || chapterTitles.includes(q.chapterTitle)));
+    const picked = [...bank].sort(() => Math.random() - 0.5).slice(0, Math.max(target, Math.min(bank.length, 15)));
+    if (picked.length >= target) return picked;
+    const extra = makeGenerated(db, { classLevel, subjectId, chapterTitles, type: 'mcq', count: target - picked.length });
+    return [...picked, ...extra];
+  };
+
+  const buildWrittenSet = (classLevel: number, subjectId: SubjectId, chapterTitles: string[], target = 3): Question[] => {
+    const bank = db.questions.filter((q) => q.type !== 'mcq' && q.classLevel === classLevel && q.subjectId === subjectId && (chapterTitles.length === 0 || chapterTitles.includes(q.chapterTitle)));
+    const picked = [...bank].sort(() => Math.random() - 0.5).slice(0, target);
+    if (picked.length >= target) return picked;
+    return [...picked, ...makeGenerated(db, { classLevel, subjectId, chapterTitles, type: 'short', count: target - picked.length })];
+  };
+
+  // Arriving from Learn "Chapter test" or Scan & Learn "Take this test": start immediately, ≥10 MCQs.
   React.useEffect(() => {
     if (!ctx.param || pool) return;
     if (ctx.param.startsWith('upload:')) {
       const docTitle = ctx.param.slice('upload:'.length);
-      const qs = db.questions.filter((q) => q.chapterTitle === `Uploaded: ${docTitle}`.slice(0, 90) || q.chapterTitle.includes(docTitle));
-      if (qs.length) { setPool(qs.slice(0, 15)); setPoolChapter(`Uploaded: ${docTitle}`); setIdx(0); setSel(''); setTyped(''); setResult(null); ctx.toast(`Test from your notes ready (${qs.length} questions).`); }
+      const bank = db.questions.filter((q) => q.chapterTitle === `Uploaded: ${docTitle}`.slice(0, 90) || q.chapterTitle.includes(docTitle));
+      const mcqs0 = bank.filter((q) => q.type === 'mcq');
+      const written0 = bank.filter((q) => q.type !== 'mcq');
+      const ref = bank[0];
+      const mcqs = mcqs0.length >= 10 ? mcqs0 : [...mcqs0, ...makeGenerated(db, { classLevel: ref?.classLevel ?? cls, subjectId: ref?.subjectId ?? subject, chapterTitles: [], type: 'mcq', count: 10 - mcqs0.length })];
+      if (mcqs.length) { beginPool([...mcqs, ...written0], 'mcq', `Uploaded notes · ${docTitle}`); ctx.toast(`Test from your notes ready (${mcqs.length} MCQs${written0.length ? ` + ${written0.length} written` : ''}).`); }
       return;
     }
     const ch = db.chapters.find((c) => c.id === ctx.param);
     if (!ch) return;
     const tb = db.textbooks.find((t) => t.id === ch.textbookId);
     if (!tb) return;
-    const bank = db.questions.filter((q) => q.chapterId === ch.id || (q.chapterTitle === ch.title && q.subjectId === tb.subjectId && q.classLevel === tb.classLevel));
-    const generated = makeGeneratedForChapter(db, tb.classLevel, tb.subjectId, ch.title, { mcq: 5, short: 2, numerical: 1, conceptual: 1, long: 1 });
-    const merged = [...bank, ...generated.map((g) => ({ ...g, chapterId: ch.id }))].sort(() => Math.random() - 0.5).slice(0, 10);
-    if (merged.length) { setPool(merged); setPoolChapter(ch.title); setIdx(0); setSel(''); setTyped(''); setResult(null); ctx.toast(`Chapter test ready: “${ch.title}” (${merged.length} questions).`); }
+    const mcqs = buildMcqSet(tb.classLevel, tb.subjectId, [ch.title], 10).map((q) => ({ ...q, chapterId: q.chapterId || ch.id }));
+    const written = buildWrittenSet(tb.classLevel, tb.subjectId, [ch.title], 2);
+    beginPool([...mcqs, ...written], 'mcq', ch.title);
+    ctx.toast(`Chapter test ready: “${ch.title}” (${mcqs.length} MCQs + ${written.length} written).`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  React.useEffect(() => {
-    if (!pool || !timed || result) return;
-    const id = setInterval(() => setSeconds((s) => s + 1), 1000);
-    return () => clearInterval(id);
-  }, [pool, timed, result]);
-
   const start = (mode: 'mcq' | 'typed' | 'mixed') => {
-    let qs = db.questions.filter((q) => q.classLevel === cls && q.subjectId === subject);
-    if (mode === 'mcq') qs = qs.filter((q) => q.type === 'mcq');
-    if (mode === 'typed') qs = qs.filter((q) => q.type !== 'mcq');
-    qs = [...qs].sort(() => Math.random() - 0.5).slice(0, 8);
-    // Topic-guide generation fills the test when this class/subject bank is thin.
-    if (qs.length < 6) {
-      const need = 8 - qs.length;
-      const gen = mode === 'typed'
-        ? makeGenerated(db, { classLevel: cls, subjectId: subject, chapterTitles: [], type: 'short', count: need })
-        : mode === 'mcq'
-          ? makeGenerated(db, { classLevel: cls, subjectId: subject, chapterTitles: [], type: 'mcq', count: need })
-          : [
-              ...makeGenerated(db, { classLevel: cls, subjectId: subject, chapterTitles: [], type: 'mcq', count: Math.ceil(need / 2) }),
-              ...makeGenerated(db, { classLevel: cls, subjectId: subject, chapterTitles: [], type: 'conceptual', count: Math.floor(need / 2) }),
-            ];
-      qs = [...qs, ...gen];
-    }
-    setPool(qs);
-    setPoolChapter(undefined);
-    setIdx(0); setSel(''); setTyped(''); setResult(null); setSeconds(0);
+    if (mode === 'mcq') beginPool(buildMcqSet(cls, subject, [], 10), 'mcq');
+    else if (mode === 'typed') beginPool(buildWrittenSet(cls, subject, [], 5), 'written');
+    else beginPool([...buildMcqSet(cls, subject, [], 10), ...buildWrittenSet(cls, subject, [], 3)], 'mcq');
   };
 
-  const submit = () => {
-    if (!pool) return;
-    const q = pool[idx];
-    const isMcq = q.type === 'mcq';
-    const given = isMcq ? sel : typed;
-    let ok: boolean | null; let points = 0; let feedback = '';
-    if (isMcq) { ok = scoreObjective(given, q.answer); points = ok ? q.marks : 0; feedback = q.explanation; }
-    else {
-      const ev = evaluateTypedAnswer(given, q.answer, q.rubric, q.marks);
-      ok = ev.coverage >= 0.6; points = ev.score; feedback = ev.feedback;
-    }
+  const exitTest = () => {
+    setPool(null); setPhase('written'); setAnswers({}); setMcqSubmitted(false); setPoolChapter(undefined);
+    if (ctx.param) ctx.go('practice');
+  };
+
+  const submitMcqList = () => {
+    const attempts: Attempt[] = mcqQs.map((q) => {
+      const given = answers[q.id] ?? '';
+      const ok = scoreObjective(given, q.answer);
+      return {
+        id: uid(), userId: user.id, questionId: q.id, subjectId: q.subjectId, classLevel: q.classLevel,
+        chapterTitle: q.chapterTitle, topicTitle: q.topicTitle, given, correct: ok,
+        score: ok ? q.marks : 0, maxMarks: q.marks, feedback: q.explanation, mode: 'test', synced: ctx.online, createdAt: new Date().toISOString(),
+      };
+    });
+    ctx.update((d) => { d.attempts.push(...attempts); });
+    setMcqSubmitted(true);
+    ctx.toast(`MCQ test submitted — you scored ${mcqScore}/${mcqQs.length}.`);
+  };
+
+  const submitWritten = () => {
+    const q = writtenQs[idx];
+    if (!q) return;
+    const ev = evaluateTypedAnswer(typed, q.answer, q.rubric, q.marks);
     const attempt: Attempt = {
       id: uid(), userId: user.id, questionId: q.id, subjectId: q.subjectId, classLevel: q.classLevel,
-      chapterTitle: q.chapterTitle, topicTitle: q.topicTitle, given, correct: ok, score: points,
-      maxMarks: q.marks, feedback, mode: isMcq ? 'practice' : 'typed', synced: ctx.online, createdAt: new Date().toISOString(),
+      chapterTitle: q.chapterTitle, topicTitle: q.topicTitle, given: typed, correct: ev.coverage >= 0.6,
+      score: ev.score, maxMarks: q.marks, feedback: ev.feedback, mode: 'typed', synced: ctx.online, createdAt: new Date().toISOString(),
     };
     ctx.update((d) => { d.attempts.push(attempt); });
-    setResult({ ok, feedback, points });
+    setResult({ ok: ev.coverage >= 0.6, feedback: ev.feedback, points: ev.score });
   };
 
+  /* ---------- start screen ---------- */
   if (!pool) {
-    const mcqs = db.questions.filter((q) => q.classLevel === cls && q.subjectId === subject && q.type === 'mcq').length;
-    const typed = db.questions.filter((q) => q.classLevel === cls && q.subjectId === subject && q.type !== 'mcq').length;
+    const mcqInBank = db.questions.filter((q) => q.classLevel === cls && q.subjectId === subject && q.type === 'mcq').length;
+    const typedInBank = db.questions.filter((q) => q.classLevel === cls && q.subjectId === subject && q.type !== 'mcq').length;
     return (
       <div className="fadein">
-        <SectionTitle title="Examination & Practice Lab" sub={`${subjectName(subject)} · Class ${cls} · instant MCQ scoring with explanations; typed answers get rubric-based partial credit.`} />
+        <SectionTitle title="Examination & Practice Lab" sub="MCQ tests are a full choosable list — at least 10 questions, answered in one go. Written questions get rubric feedback." />
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 18 }}>
           {[9, 10, 11, 12].map((c) => <button key={c} className={`tab ${cls === c ? 'active' : ''}`} onClick={() => ctx.setContextClass(c)}>Class {c}</button>)}
         </div>
         <div className="tabs">{SUBJECTS.map((s) => <button key={s.id} className={`tab ${subject === s.id ? 'active' : ''}`} onClick={() => ctx.setContextSubject(s.id)}>{s.name}</button>)}</div>
         <div className="grid g3">
           {[
-            { t: 'MCQ Practice', n: mcqs, d: 'Instant scoring + explanation after submission.', m: 'mcq' as const, icon: 'clip' },
-            { t: 'Written Answers', n: typed, d: 'Short, long, numerical & conceptual — rubric scored with feedback.', m: 'typed' as const, icon: 'pen' },
-            { t: 'Mixed Chapter Test', n: mcqs + typed, d: 'Board-style mixture. Try the timed option inside.', m: 'mixed' as const, icon: 'layers' },
+            { t: 'MCQ Test', n: `${Math.max(10, mcqInBank)} MCQs`, d: 'One choosable list, A–D options, instant marking + explanations at the end.', m: 'mcq' as const, icon: 'clip' },
+            { t: 'Written Answers', n: `${typedInBank} in bank`, d: 'Short, long, numerical & conceptual — rubric scored with feedback.', m: 'typed' as const, icon: 'pen' },
+            { t: 'Mixed Test', n: '10 MCQs + written', d: 'Board-style mixture: MCQ list first, then written questions.', m: 'mixed' as const, icon: 'layers' },
           ].map((c) => (
             <div key={c.t} className="card card-pad">
               <div style={{ color: '#4169F5' }}><Icon n={c.icon} size={28} /></div>
               <h3 style={{ margin: '10px 0 4px' }}>{c.t}</h3>
               <p className="muted small" style={{ lineHeight: 1.55, minHeight: 40 }}>{c.d}</p>
-              <span className="chip">{c.n} questions in bank</span>
-              <div style={{ marginTop: 14 }}><button className="btn btn-p btn-sm" disabled={c.n === 0} onClick={() => { setTimed(false); start(c.m); }}>Start</button></div>
+              <span className="chip">{c.n}</span>
+              <div style={{ marginTop: 14 }}><button className="btn btn-p btn-sm" onClick={() => { setTimed(false); start(c.m); }}>Start</button></div>
             </div>
           ))}
         </div>
-        <div className="card card-pad" style={{ marginTop: 18, display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
-          <Icon n="wifi" size={22} color="#4169F5" />
-          <p className="small" style={{ margin: 0, flex: 1, minWidth: 240, lineHeight: 1.6 }}>
-            <b>{ctx.online ? 'You are online.' : 'You are offline — practice still works.'}</b>{' '}
-            <span className="muted">Attempts made offline are saved on-device and sync automatically when connectivity returns.</span>
-          </p>
-          <button className="btn btn-ghost btn-sm" onClick={() => start('mixed')}><Icon n="clock" size={15} /> Start timed mixed test</button>
-          <button className="btn btn-ghost btn-sm" onClick={() => { setTimed(true); start('mixed'); }}>Start timed</button>
-        </div>
+        <p className="muted small" style={{ marginTop: 14 }}>
+          {ctx.online ? 'Online — attempts save instantly.' : 'Offline — practice still works; attempts sync when you reconnect.'}
+          {' '}Every MCQ test has at least 10 questions (topic-guide questions top up a thin bank automatically).
+        </p>
+        <button className="btn btn-ghost btn-sm" onClick={() => { setTimed(true); start('mixed'); }}><Icon n="clock" size={15} /> Start timed mixed test</button>
       </div>
     );
   }
 
-  const q = pool[idx];
-  const isMcq = q.type === 'mcq';
-  const last = idx === pool.length - 1;
+  /* ---------- MCQ list test (choosable options, submit at end) ---------- */
+  if (phase === 'mcq') {
+    return (
+      <div className="fadein" style={{ maxWidth: 840, margin: '0 auto' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
+          <span className="chip chip-blue">{poolChapter ?? `${subjectName(subject)} · Class ${cls}`}</span>
+          <span className="chip">{mcqQs.length} MCQs · {answeredCount} answered</span>
+          {timed && <span className="chip chip-warn"><Icon n="clock" size={13} /> {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</span>}
+          <button className="btn btn-ghost btn-sm" onClick={exitTest}>Exit test</button>
+        </div>
+        <div className="bar" style={{ marginBottom: 16 }}><i style={{ width: `${mcqQs.length ? (answeredCount / mcqQs.length) * 100 : 0}%` }} /></div>
+
+        {mcqSubmitted && (
+          <div className="card card-pad fadein" style={{ display: 'flex', gap: 16, alignItems: 'center', marginBottom: 16, background: 'linear-gradient(135deg,#101A35,#1d2f66)', color: '#fff', border: 0 }}>
+            <div style={{ fontSize: 34, fontWeight: 800 }}>{mcqScore}<span style={{ fontSize: 18, color: '#AEBCE0' }}>/{mcqQs.length}</span></div>
+            <div>
+              <b>{mcqScore === mcqQs.length ? 'Perfect — mashallah! 🎉' : mcqScore / mcqQs.length >= 0.6 ? 'Good work — review the misses below.' : 'Keep going — review each explanation below.'}</b>
+              <div className="small" style={{ color: '#B9C4E4', marginTop: 2 }}>Correct answers are marked green, your mistakes red, with explanations under every question.</div>
+            </div>
+          </div>
+        )}
+
+        <div style={{ display: 'grid', gap: 12 }}>
+          {mcqQs.map((q, i) => {
+            const chosen = answers[q.id] ?? '';
+            const isRight = mcqSubmitted && scoreObjective(chosen, q.answer);
+            return (
+              <div key={q.id + i} className="card card-pad">
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
+                  <span className="chip chip-blue">Q{i + 1}</span>
+                  <span className="chip">{q.chapterTitle} · {q.topicTitle}</span>
+                  <span className="chip chip-violet">{q.difficulty}</span>
+                  {mcqSubmitted && <span className={`chip ${isRight ? 'chip-good' : 'chip-bad'}`}>{isRight ? '✓ Correct' : chosen ? '✗ Wrong' : 'Skipped'}</span>}
+                </div>
+                <p style={{ margin: '0 0 12px', lineHeight: 1.55, fontWeight: 650, fontSize: 15.5 }}>{q.text}</p>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))', gap: 8 }}>
+                  {q.options!.map((o, oi) => {
+                    let clsName = 'opt';
+                    if (mcqSubmitted && o === q.answer) clsName += ' right';
+                    else if (mcqSubmitted && chosen === o) clsName += ' wrong';
+                    else if (!mcqSubmitted && chosen === o) clsName += ' sel';
+                    return (
+                      <button key={o} className={clsName} style={{ marginBottom: 0 }} disabled={mcqSubmitted} onClick={() => setAnswers({ ...answers, [q.id]: o })}>
+                        <b>{String.fromCharCode(65 + oi)}.</b> {o}
+                      </button>
+                    );
+                  })}
+                </div>
+                {mcqSubmitted && (
+                  <p className="small" style={{ margin: '10px 0 0', lineHeight: 1.6, background: '#F7F8FC', border: '1px solid #E4E8F2', borderRadius: 10, padding: '9px 12px' }}>
+                    <b>Answer: {q.answer}.</b> <span className="muted">{q.explanation}</span>
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <div style={{ display: 'flex', gap: 10, marginTop: 18, flexWrap: 'wrap', position: 'sticky', bottom: 12 }}>
+          {!mcqSubmitted ? (
+            <button className="btn btn-p" disabled={answeredCount === 0} onClick={submitMcqList}>
+              <Icon n="ok" size={16} /> Submit test · {answeredCount}/{mcqQs.length} answered
+            </button>
+          ) : (
+            <>
+              <button className="btn btn-navy" onClick={() => {
+                if (writtenQs.length) { setPhase('written'); setIdx(0); setTyped(''); setResult(null); window.scrollTo({ top: 0 }); }
+                else { exitTest(); ctx.toast('MCQ test saved — see Progress.'); ctx.go('progress'); }
+              }}>{writtenQs.length ? `Continue to written questions (${writtenQs.length}) →` : 'See my progress →'}</button>
+              <button className="btn btn-ghost" onClick={() => { setAnswers({}); setMcqSubmitted(false); setSeconds(0); window.scrollTo({ top: 0 }); }}>Retake this test</button>
+            </>
+          )}
+        </div>
+        {!ctx.online && <p className="chip chip-warn" style={{ marginTop: 12 }}><Icon n="wifioff" size={13} /> Offline — results save on-device and sync later.</p>}
+      </div>
+    );
+  }
+
+  /* ---------- written questions (one by one) ---------- */
+  const q = writtenQs[idx];
+  if (!q) {
+    return (
+      <div className="fadein" style={{ maxWidth: 700, margin: '0 auto' }}>
+        <div className="card card-pad" style={{ textAlign: 'center', padding: 36 }}>
+          <h3 style={{ marginTop: 0 }}>No written questions in this test</h3>
+          <p className="muted">This test was MCQ-only.</p>
+          <button className="btn btn-p" onClick={() => { exitTest(); ctx.go('progress'); }}>See my progress</button>
+        </div>
+      </div>
+    );
+  }
+  const lastWritten = idx === writtenQs.length - 1;
   return (
     <div className="fadein" style={{ maxWidth: 780, margin: '0 auto' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
-        <span className="chip chip-blue">{subjectName(subject)} · Class {cls}</span>
-        <span className="chip">Question {idx + 1} of {pool.length}</span>
+        <span className="chip chip-violet">Written section</span>
+        <span className="chip">Question {idx + 1} of {writtenQs.length}</span>
         {timed && <span className="chip chip-warn"><Icon n="clock" size={13} /> {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</span>}
-        <button className="btn btn-ghost btn-sm" onClick={() => setPool(null)}>Exit test</button>
+        <button className="btn btn-ghost btn-sm" onClick={exitTest}>Exit test</button>
       </div>
-      <div className="bar" style={{ marginBottom: 18 }}><i style={{ width: `${((idx + (result ? 1 : 0)) / pool.length) * 100}%` }} /></div>
+      <div className="bar" style={{ marginBottom: 18 }}><i style={{ width: `${((idx + (result ? 1 : 0)) / writtenQs.length) * 100}%` }} /></div>
       <div className="card card-pad">
         <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
           <span className="chip">{q.type.toUpperCase()}</span><span className="chip">{q.marks} mark{q.marks !== 1 ? 's' : ''}</span>
           <span className="chip">{q.chapterTitle} · {q.topicTitle}</span><span className="chip chip-violet">{q.difficulty}</span>
         </div>
         <h3 style={{ marginTop: 0, lineHeight: 1.5 }}>{q.text}</h3>
-        {isMcq ? (
-          <div>
-            {q.options!.map((o) => (
-              <button key={o} className={`opt ${result && o === q.answer ? 'right' : ''} ${result && sel === o && o !== q.answer ? 'wrong' : ''} ${sel === o && !result ? 'sel' : ''}`} disabled={!!result} onClick={() => setSel(o)}>
-                {String.fromCharCode(65 + q.options!.indexOf(o))}. {o}
-              </button>
-            ))}
-          </div>
-        ) : (
-          <textarea className="input" rows={5} value={typed} onChange={(e) => setTyped(e.target.value)} disabled={!!result} placeholder="Write your answer in your own words — key concepts earn the marks, not exact wording…" />
-        )}
+        <textarea className="input" rows={5} value={typed} onChange={(e) => setTyped(e.target.value)} disabled={!!result} placeholder="Write your answer in your own words — key concepts earn the marks, not exact wording…" />
         {result ? (
           <div style={{ background: result.ok ? '#F0FDF4' : '#FFF7ED', border: `1.5px solid ${result.ok ? '#86EFAC' : '#FDBA74'}`, borderRadius: 14, padding: '14px 16px', marginTop: 8 }}>
             <b>{result.ok ? '✓ Correct' : '◐ Review'} — {result.points}/{q.marks} mark(s)</b>
@@ -467,13 +569,16 @@ export function PracticePage(ctx: AppCtx) {
             <p className="muted small" style={{ margin: 0 }}>Reference answer: {q.answer}</p>
           </div>
         ) : (
-          <button className="btn btn-p" style={{ marginTop: 16 }} disabled={isMcq ? !sel : typed.trim().length < 3} onClick={submit}>Submit answer</button>
+          <button className="btn btn-p" style={{ marginTop: 16 }} disabled={typed.trim().length < 3} onClick={submitWritten}>Submit answer</button>
         )}
         {result && (
-          <button className="btn btn-navy" style={{ marginTop: 16 }} onClick={() => {
-            if (last) { setPool(null); ctx.toast('Test complete — see Progress for your results.'); ctx.go('progress'); }
-            else { setIdx(idx + 1); setSel(''); setTyped(''); setResult(null); }
-          }}>{last ? 'See my progress' : 'Next question'}</button>
+          <div style={{ display: 'flex', gap: 8, marginTop: 16, flexWrap: 'wrap' }}>
+            <button className="btn btn-navy" onClick={() => {
+              if (lastWritten) { exitTest(); ctx.toast('Test complete — see Progress for your results.'); ctx.go('progress'); }
+              else { setIdx(idx + 1); setTyped(''); setResult(null); }
+            }}>{lastWritten ? 'See my progress' : 'Next question'}</button>
+            {mcqQs.length > 0 && <button className="btn btn-ghost" onClick={() => { setPhase('mcq'); window.scrollTo({ top: 0 }); }}>← MCQ results</button>}
+          </div>
         )}
       </div>
       {!ctx.online && <p className="chip chip-warn" style={{ marginTop: 12 }}><Icon n="wifioff" size={13} /> Offline — this attempt will sync when you reconnect.</p>}

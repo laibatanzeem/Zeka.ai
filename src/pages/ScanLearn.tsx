@@ -33,13 +33,13 @@ export default function ScanLearnPage(ctx: AppCtx) {
   const [teachDone, setTeachDone] = useState<number[]>([]);
   const [teachSel, setTeachSel] = useState('');
   const [amountPreset, setAmountPreset] = useState<'quick' | 'standard' | 'full'>('standard');
-  const [counts, setCounts] = useState<GenCounts>({ mcq: 6, short: 2, conceptual: 1, long: 1, numerical: 1 });
+  const [counts, setCounts] = useState<GenCounts>({ mcq: 12, short: 2, conceptual: 1, long: 1, numerical: 1 });
   const fileRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
 
   const presets: Record<typeof amountPreset, GenCounts> = {
-    quick: { mcq: 5, short: 1, conceptual: 1, long: 0, numerical: 0 },
-    standard: { mcq: 6, short: 2, conceptual: 1, long: 1, numerical: 1 },
+    quick: { mcq: 10, short: 1, conceptual: 1, long: 0, numerical: 0 },
+    standard: { mcq: 12, short: 2, conceptual: 1, long: 1, numerical: 1 },
     full: { mcq: 10, short: 4, conceptual: 3, long: 2, numerical: 2 },
   };
 
@@ -120,7 +120,6 @@ export default function ScanLearnPage(ctx: AppCtx) {
       <SectionTitle
         title="Scan & Learn — photo to lesson + test"
         sub="Photograph a textbook page, upload a PDF/notes, and Zekâ breaks the lesson down, teaches it step by step, and creates MCQs + short/conceptual/long questions from YOUR material. OCR runs on your device — photos never leave it."
-        right={<span style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><button className="btn btn-p" onClick={() => cameraRef.current?.click()}>📷 Take photo</button><button className="btn btn-ghost" onClick={() => fileRef.current?.click()}><Icon n="download" size={16} /> Upload page / PDF</button></span>}
       />
 
       <div className="grid" style={{ gridTemplateColumns: '0.92fr 1.08fr', alignItems: 'start' }}>
@@ -177,7 +176,7 @@ export default function ScanLearnPage(ctx: AppCtx) {
 
           <div className="card card-pad">
             <b><Icon n="clip" size={16} /> 3 · Create questions from this material</b>
-            <p className="muted small" style={{ lineHeight: 1.6, margin: '6px 0 10px' }}>Amount of test to create (MCQs are built from your own key terms & definitions; written questions are rubric-scored in Practice Lab):</p>
+            <p className="muted small" style={{ lineHeight: 1.6, margin: '6px 0 10px' }}>Amount of test to create — every test has at least 10 MCQs (built from your own key terms & definitions; written questions are rubric-scored in Practice Lab):</p>
             <div className="tabs" style={{ marginBottom: 10 }}>
               {([['quick', 'Quick · 7 Qs'], ['standard', 'Standard · 11 Qs'], ['full', 'Full test · 21 Qs']] as const).map(([k, l]) =>
                 <button key={k} className={`tab ${amountPreset === k ? 'active' : ''}`} onClick={() => setAmountPreset(k)}>{l}</button>)}
