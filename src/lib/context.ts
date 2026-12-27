@@ -21,4 +21,7 @@ export interface AppCtx {
   online: boolean;
   setOnlineSim: (v: boolean | null) => void;
   logout: () => void;
+  /** tutor thread requested from the app drawer's History (thread id, or 'new'); consumed by the tutor page */
+  openThreadId: string | null;
+  setOpenThreadId: (id: string | null) => void;
 }

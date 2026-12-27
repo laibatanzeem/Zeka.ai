@@ -103,3 +103,40 @@ table.dt td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align
 .send-btn:disabled{opacity:.35;box-shadow:none}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 @media(max-width:900px){.chat-layout{flex-direction:column}.chat-history{width:100%;flex:none;position:static;max-height:340px}.chat-scroll{height:52vh}}
+
+/* App shell (ChatGPT-style): slim sticky header (logo left always; syllabus module + online badge right)
+   + closable extreme-left drawer with History + Other options */
+.app-shell{display:flex;flex-direction:column;min-height:100vh}
+.app-header{position:sticky;top:0;z-index:40;min-height:56px;padding:8px 14px;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.header-toggle{flex:0 0 auto}
+.header-select{width:auto;padding:7px 10px;font-size:13px;font-weight:650}
+.content-col{flex:1;min-width:0;display:flex;flex-direction:column}
+.drawer{width:302px;flex:0 0 302px;background:#F3F5FB;border-right:1px solid var(--line);padding:14px 12px;overflow-y:auto;display:flex;flex-direction:column;position:sticky;top:56px;height:calc(100vh - 56px);transition:margin-left .28s ease}
+.drawer.closed{margin-left:-302px}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 10px}
+.drawer-title{font-weight:800;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:#66708A}
+.drawer-newchat{width:100%;justify-content:center;margin-bottom:14px}
+.drawer-section{margin-bottom:16px}
+.drawer-label{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#66708A;padding:4px 8px 8px}
+.drawer-grouplabel{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#98A2BC;padding:4px 8px}
+.drawer-search{padding:9px 12px 9px 34px;font-size:13.5px}
+.drawer-item{display:flex;align-items:center;gap:6px;padding:8px;border-radius:10px;cursor:pointer}
+.drawer-item:hover{background:#E8EDF9}
+.drawer-item.active{background:#E3E9FB}
+.drawer-item-title{display:block;font-size:13.5px;font-weight:560;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drawer-nav{display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border:0;background:transparent;color:#26335C;border-radius:12px;font-size:14px;font-weight:600;text-align:left;margin-bottom:2px;cursor:pointer;font-family:inherit}
+.drawer-nav:hover{background:#E8EDF9}
+.drawer-nav.active{background:var(--grad);color:#fff;box-shadow:0 6px 16px rgba(65,105,245,.35)}
+.drawer-nav svg{flex:0 0 auto}
+.drawer-setrow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px;font-weight:600;padding:6px 8px;color:#26335C}
+.drawer-setrow select{width:auto;padding:7px 10px;font-size:13px}
+.drawer-foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--line)}
+.drawer-backdrop{display:none}
+@media(max-width:1099px){
+  .drawer{position:fixed;left:0;top:56px;bottom:0;height:auto;z-index:60;transform:translateX(-105%);transition:transform .28s ease;box-shadow:0 10px 40px rgba(16,26,53,.25)}
+  .drawer.open{transform:translateX(0)}
+  .drawer.closed{margin-left:0}
+  .drawer-backdrop{display:block;position:fixed;inset:56px 0 0 0;background:rgba(16,26,53,.45);z-index:55}
+}
+@media(max-width:480px){.online-badge-text{display:none}.header-select{max-width:122px}}
+@media print{.drawer,.app-header,.drawer-backdrop{display:none!important}}

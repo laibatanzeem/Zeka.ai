@@ -10,6 +10,7 @@ import { Avatar, Icon, Logo } from './components/ui';
 import type { AppCtx } from './lib/context';
 import type { DB, Lang, Role, SubjectId, User } from './lib/types';
 import { loadDB, resetDB, saveDB, uid } from './lib/store';
+import { subjectName } from './lib/curriculum';
 
 const SESSION_KEY = 'zeka_session_v1';
 
@@ -31,6 +32,13 @@ const NAV: NavItem[] = [
 
 const ROLE_LABEL: Record<Role, string> = { student: 'Student', teacher: 'Teacher', school_admin: 'School Admin', platform_admin: 'Platform Admin' };
 
+function threadGroup(iso: string): string {
+  const d = new Date(iso); const now = new Date();
+  if (d.toDateString() === now.toDateString()) return 'Today';
+  if (now.getTime() - d.getTime() < 7 * 24 * 3600 * 1000) return 'Previous 7 days';
+  return 'Older';
+}
+
 export default function App() {
   const [db, setDb] = useState<DB>(() => loadDB());
   const [userId, setUserId] = useState<string | null>(() => { try { return localStorage.getItem(SESSION_KEY); } catch { return null; } });
@@ -45,7 +53,10 @@ export default function App() {
   const [language, setLanguage] = useState<Lang>('en');
   const [onlineSim, setOnlineSim] = useState<boolean | null>(null);
   const [browserOnline, setBrowserOnline] = useState(navigator.onLine);
-  const [mobileNav, setMobileNav] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 1100);
+  const [openThreadId, setOpenThreadId] = useState<string | null>(null);
+  const [activeThreadId, setActiveThreadId] = useState<string | null>(null);
+  const [drawerSearch, setDrawerSearch] = useState('');
 
   useEffect(() => {
     const on = () => setBrowserOnline(true);
@@ -98,12 +109,12 @@ export default function App() {
 
   const ctx: AppCtx = useMemo(() => ({
     db, user: user!, update, toast,
-    go: (p, pr) => { setPage(p); setParam(pr); setMobileNav(false); window.scrollTo({ top: 0 }); },
+    go: (p, pr) => { setPage(p); setParam(pr); if (typeof window !== 'undefined' && window.innerWidth < 1100) setDrawerOpen(false); window.scrollTo({ top: 0 }); },
     page, param, curriculumSession, setCurriculumSession, contextClass, setContextClass, contextSubject, setContextSubject,
     language,
     setLanguage: (l) => { setLanguage(l); if (user) update((d) => { const u = d.users.find((x) => x.id === user.id); if (u) u.language = l; }); },
-    online, setOnlineSim, logout,
-  }), [db, user, page, param, curriculumSession, contextClass, contextSubject, language, online, update, toast]); // eslint-disable-line
+    online, setOnlineSim, logout, openThreadId, setOpenThreadId,
+  }), [db, user, page, param, curriculumSession, contextClass, contextSubject, language, online, update, toast, openThreadId]); // eslint-disable-line
 
   if (!user) {
     return (
@@ -142,63 +153,113 @@ export default function App() {
     }
   };
 
-  const sidebar = (
-    <aside className="sidebar" style={mobileNav ? { display: 'flex', position: 'fixed', zIndex: 60, left: 0, top: 0 } : undefined}>
-      <div className="brandbox"><Logo light compact={false} /></div>
-      <div className="muted small" style={{ padding: '0 10px 12px', color: '#7E8DB5' }}>
-        <span className="chip" style={{ background: 'rgba(255,255,255,.1)', color: '#DCE3F5' }}>{ROLE_LABEL[user.role]}</span>{' '}
-        {user.classLevel ? `Class ${user.classLevel}` : ''}
-      </div>
-      {nav.map((n) => (
-        <button key={n.id} className={`navitem ${page === n.id ? 'active' : ''}`} onClick={() => ctx.go(n.id)}>
-          <Icon n={n.icon} size={19} /> {n.label}
-          {n.id === 'evaluate' && db.evaluations.some((e) => e.status === 'pending') && <span className="chip" style={{ marginLeft: 'auto', background: '#F59E0B', color: '#fff' }}>{db.evaluations.filter((e) => e.status === 'pending').length}</span>}
-          {n.id === 'offline' && queuedCount > 0 && <span className="chip" style={{ marginLeft: 'auto', background: '#F59E0B', color: '#fff' }}>{queuedCount}</span>}
-        </button>
-      ))}
-      <div className="side-foot">
-        <div style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '0 4px' }}>
-          <Avatar name={user.name} hue={user.avatarHue} />
-          <div style={{ minWidth: 0 }}>
-            <div style={{ fontWeight: 700, fontSize: 13.5, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{user.name}</div>
-            <div className="small" style={{ color: '#7E8DB5' }}>{user.email}{user.authProvider === 'google' && <span className="chip" style={{ marginLeft: 6, background: 'rgba(255,255,255,.14)', color: '#DCE3F5', fontSize: 10, padding: '2px 8px' }}>Google</span>}</div>
-          </div>
-        </div>
-        <button className="navitem" style={{ marginTop: 10 }} onClick={logout}><Icon n="logout" size={18} /> Log out</button>
-      </div>
-    </aside>
-  );
+  const myThreads = db.tutorThreads.filter((t) => t.userId === user.id).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const histFiltered = myThreads.filter((t) => t.title.toLowerCase().includes(drawerSearch.trim().toLowerCase()));
+  const histGroups: [string, typeof myThreads][] = [];
+  for (const t of histFiltered) {
+    const g = threadGroup(t.updatedAt);
+    const e = histGroups.find(([l]) => l === g);
+    if (e) e[1].push(t); else histGroups.push([g, [t]]);
+  }
+  const openThread = (id: string) => { if (id !== 'new') setActiveThreadId(id); setOpenThreadId(id); ctx.go('tutor'); };
+  const deleteThread = (id: string) => {
+    update((d) => { d.tutorThreads = d.tutorThreads.filter((t) => t.id !== id); }, 'Chat deleted.');
+    if (activeThreadId === id) setActiveThreadId(null);
+  };
+  const closeDrawerMobile = () => { if (typeof window !== 'undefined' && window.innerWidth < 1100) setDrawerOpen(false); };
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh' }}>
-      {sidebar}
-      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-        <div className="topbar">
-          <button className="btn btn-ghost btn-sm mobile-menu-btn" id="menuBtn" onClick={() => setMobileNav(!mobileNav)}><Icon n="layers" size={17} /></button>
-          <b style={{ fontSize: 15 }}>{NAV.find((n) => n.id === page)?.label ?? 'Zekâ AI'}</b>
-          <span style={{ flex: 1 }} />
-          <span className="chip chip-blue">Punjab Board</span>
-          <select className="input" style={{ width: 'auto', padding: '7px 10px', fontSize: 13, fontWeight: 650 }} value={curriculumSession} title="Syllabus session (PECTAA)"
-            onChange={(e) => { setCurriculumSession(e.target.value); toast(`Syllabus switched to ${e.target.value === '2026-27' ? '2026–27 (New PECTAA)' : '2025–26'} — textbooks, tests & tutor updated.`); }}>
-            <option value="2026-27">2026–27 Syllabus</option>
-            <option value="2025-26">2025–26 Syllabus</option>
-          </select>
-          <select className="input" style={{ width: 'auto', padding: '7px 10px', fontSize: 13 }} value={contextClass} onChange={(e) => setContextClass(Number(e.target.value))}>
-            {[9, 10, 11, 12].map((c) => <option key={c} value={c}>Class {c}</option>)}
-          </select>
-          <select className="input" style={{ width: 'auto', padding: '7px 10px', fontSize: 13 }} value={language} onChange={(e) => ctx.setLanguage(e.target.value as Lang)}>
-            <option value="en">English</option><option value="roman">Roman Urdu</option><option value="ur">اردو</option>
-          </select>
-          <span className={`chip ${online ? 'chip-good' : 'chip-warn'}`} title={online ? 'Connected' : 'Offline — local features active'}>
-            <Icon n={online ? 'wifi' : 'wifioff'} size={13} /> {online ? 'Online' : 'Offline'}{queuedCount ? ` · ${queuedCount} to sync` : ''}
-          </span>
-          <button className="btn btn-ghost btn-sm" title="Reset demo data" onClick={() => { const fresh = resetDB(); setDb(fresh); logout(); toast('Demo data reset.'); }}><Icon n="db" size={15} /></button>
-          <Avatar name={user.name} hue={user.avatarHue} />
+    <div className="app-shell">
+      <header className="app-header">
+        <button type="button" className="icon-btn header-toggle" title={drawerOpen ? 'Close panel' : 'Open panel — history & options'} onClick={() => setDrawerOpen(!drawerOpen)}><Icon n="layers" size={19} /></button>
+        <button type="button" onClick={() => ctx.go('dashboard')} title="Zekâ AI — home" style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
+          <Logo compact />
+        </button>
+        <span style={{ flex: 1 }} />
+        <select className="input header-select" value={curriculumSession} title="Syllabus module (PECTAA) — 2026–27 new syllabus or 2025–26"
+          onChange={(e) => { setCurriculumSession(e.target.value); toast(`Syllabus switched to ${e.target.value === '2026-27' ? '2026–27 (New PECTAA)' : '2025–26'} — textbooks, tests & tutor updated.`); }}>
+          <option value="2026-27">2026–27 Module</option>
+          <option value="2025-26">2025–26 Module</option>
+        </select>
+        <span className={`chip ${online ? 'chip-good' : 'chip-warn'} online-badge`} title={online ? 'Online — cloud AI available' : 'Offline — on-device features active'}>
+          <Icon n={online ? 'wifi' : 'wifioff'} size={13} /> <span className="online-badge-text">{online ? 'Online' : 'Offline'}{queuedCount ? ` · ${queuedCount} to sync` : ''}</span>
+        </span>
+      </header>
+
+      <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
+        <aside className={`drawer ${drawerOpen ? 'open' : 'closed'}`}>
+          <div className="drawer-head">
+            <span className="drawer-title">Menu</span>
+            <button type="button" className="icon-btn" title="Close panel" onClick={() => setDrawerOpen(false)} style={{ fontSize: 15, lineHeight: 1 }}>✕</button>
+          </div>
+          <button type="button" className="btn btn-p drawer-newchat" onClick={() => openThread('new')}><Icon n="chat" size={16} /> New chat</button>
+
+          <div className="drawer-section">
+            <div className="drawer-label">History</div>
+            <div style={{ position: 'relative', margin: '0 4px 8px' }}>
+              <input className="input drawer-search" placeholder="Search chats…" value={drawerSearch} onChange={(e) => setDrawerSearch(e.target.value)} />
+              <span style={{ position: 'absolute', left: 11, top: 10, color: '#66708A' }}><Icon n="search" size={16} /></span>
+            </div>
+            {histFiltered.length === 0 && <p className="muted small" style={{ padding: '4px 8px' }}>{drawerSearch ? 'No chats match your search.' : 'No chats yet — tap New chat above.'}</p>}
+            {histGroups.map(([label, items]) => (
+              <div key={label} style={{ marginBottom: 10 }}>
+                <div className="drawer-grouplabel">{label}</div>
+                {items.map((t) => (
+                  <div key={t.id} className={`drawer-item ${t.id === activeThreadId ? 'active' : ''}`} title={t.title} onClick={() => openThread(t.id)}>
+                    <span style={{ flex: 1, minWidth: 0 }}>
+                      <span className="drawer-item-title">{t.title}</span>
+                      <span className="muted" style={{ fontSize: 11 }}>{t.subjectId ? subjectName(t.subjectId) : ''}{t.classLevel ? ` · Class ${t.classLevel}` : ''} · {t.messages.length} msgs</span>
+                    </span>
+                    <button type="button" className="btn btn-ghost btn-sm" style={{ padding: '4px 8px' }} title="Delete chat" onClick={(e) => { e.stopPropagation(); deleteThread(t.id); }}><Icon n="bad" size={13} /></button>
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+
+          <div className="drawer-section">
+            <div className="drawer-label">Other options</div>
+            {nav.map((n) => (
+              <button key={n.id} type="button" className={`drawer-nav ${page === n.id ? 'active' : ''}`} onClick={() => { ctx.go(n.id); closeDrawerMobile(); }}>
+                <Icon n={n.icon} size={19} /> {n.label}
+                {n.id === 'evaluate' && db.evaluations.some((e) => e.status === 'pending') && <span className="chip" style={{ marginLeft: 'auto', background: '#F59E0B', color: '#fff' }}>{db.evaluations.filter((e) => e.status === 'pending').length}</span>}
+                {n.id === 'offline' && queuedCount > 0 && <span className="chip" style={{ marginLeft: 'auto', background: '#F59E0B', color: '#fff' }}>{queuedCount}</span>}
+              </button>
+            ))}
+          </div>
+
+          <div className="drawer-section">
+            <div className="drawer-label">Settings</div>
+            <label className="drawer-setrow"><span>Studying class</span>
+              <select className="input" value={contextClass} onChange={(e) => setContextClass(Number(e.target.value))}>{[9, 10, 11, 12].map((c) => <option key={c} value={c}>Class {c}</option>)}</select>
+            </label>
+            <label className="drawer-setrow"><span>Language</span>
+              <select className="input" value={language} onChange={(e) => ctx.setLanguage(e.target.value as Lang)}>
+                <option value="en">English</option><option value="roman">Roman Urdu</option><option value="ur">اردو</option>
+              </select>
+            </label>
+            <button type="button" className="btn btn-ghost btn-sm" style={{ margin: '6px 8px 0' }} title="Reset demo data" onClick={() => { const fresh = resetDB(); setDb(fresh); setActiveThreadId(null); logout(); toast('Demo data reset.'); }}><Icon n="db" size={15} /> Reset demo data</button>
+          </div>
+
+          <div className="drawer-foot">
+            <div style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '0 4px' }}>
+              <Avatar name={user.name} hue={user.avatarHue} />
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontWeight: 700, fontSize: 13.5, color: '#101A35', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{user.name}</div>
+                <div className="small muted">{user.email}{user.authProvider === 'google' && <span className="chip chip-blue" style={{ marginLeft: 6, fontSize: 10, padding: '2px 8px' }}>Google</span>}</div>
+                <div className="small muted">{ROLE_LABEL[user.role]}{user.classLevel ? ` · Class ${user.classLevel}` : ''}</div>
+              </div>
+            </div>
+            <button type="button" className="drawer-nav" style={{ marginTop: 10 }} onClick={logout}><Icon n="logout" size={18} /> Log out</button>
+          </div>
+        </aside>
+        {drawerOpen && <div className="drawer-backdrop" onClick={() => setDrawerOpen(false)} />}
+        <div className="content-col">
+          <div className="main-wrap">{renderPage()}</div>
+          <footer style={{ textAlign: 'center', padding: '8px 20px 26px' }} className="muted small">
+            Zekâ AI — one connected education ecosystem · Phase 1–5 foundation (web PWA + FastAPI contract for Flutter/Android/iOS/Windows) · AI answers labelled with source &amp; confidence.
+          </footer>
         </div>
-        <div className="main-wrap">{renderPage()}</div>
-        <footer style={{ textAlign: 'center', padding: '8px 20px 26px' }} className="muted small">
-          Zekâ AI — one connected education ecosystem · Phase 1–5 foundation (web PWA + FastAPI contract for Flutter/Android/iOS/Windows) · AI answers labelled with source &amp; confidence.
-        </footer>
       </div>
       {toastMsg && <div className="toast">{toastMsg}</div>}
     </div>

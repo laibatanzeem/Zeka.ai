@@ -1,8 +1,8 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Icon, ZMark } from '../components/ui';
 import type { AppCtx } from '../lib/context';
 import { SUBJECTS, subjectName } from '../lib/curriculum';
-import type { SubjectId, TutorThread } from '../lib/types';
+import type { SubjectId } from '../lib/types';
 import { uid } from '../lib/store';
 import { askTutor, SUGGESTED_PROMPTS } from '../lib/ai';
 import {
@@ -10,19 +10,11 @@ import {
 } from '../lib/studyUpload';
 
 /* Zekâ AI Tutor — ChatGPT/Gemini-style interface (PRD §4.2):
-   - left panel: New Chat, search, grouped history (Today / 7 days / Older), rename/delete
+   - history + new chat live in the app-level left drawer (header panel toggle); this page is the chat itself
    - centre: message stream with sources + confidence, report per answer
    - composer: attach camera/photo/PDF (reads + teaches + creates questions from it),
      voice input where supported, Enter to send
    - quick features: scan a page, chapter test, formula sheet, practice, learn */
-
-function groupOf(iso: string): string {
-  const d = new Date(iso); const now = new Date();
-  const sameDay = d.toDateString() === now.toDateString();
-  if (sameDay) return 'Today';
-  if (now.getTime() - d.getTime() < 7 * 24 * 3600 * 1000) return 'Previous 7 days';
-  return 'Older';
-}
 
 export default function TutorPage(ctx: AppCtx) {
   const { db, user } = ctx;
@@ -30,9 +22,6 @@ export default function TutorPage(ctx: AppCtx) {
   const [query, setQuery] = useState('');
   const [busy, setBusy] = useState(false);
   const [attaching, setAttaching] = useState(false);
-  const [search, setSearch] = useState('');
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [editTitle, setEditTitle] = useState('');
   const [listening, setListening] = useState(false);
   const [threadId, setThreadId] = useState<string | undefined>(
     db.tutorThreads.filter((t) => t.userId === user.id).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]?.id
@@ -43,16 +32,7 @@ export default function TutorPage(ctx: AppCtx) {
   const fileRef = useRef<HTMLInputElement>(null);
   const recRef = useRef<{ stop: () => void } | null>(null);
 
-  const myThreads = useMemo(
-    () => db.tutorThreads.filter((t) => t.userId === user.id).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)),
-    [db.tutorThreads, user.id]
-  );
-  const filtered = myThreads.filter((t) => t.title.toLowerCase().includes(search.trim().toLowerCase()));
-  const groups = useMemo(() => {
-    const m = new Map<string, TutorThread[]>();
-    for (const t of filtered) { const g = groupOf(t.updatedAt); m.set(g, [...(m.get(g) ?? []), t]); }
-    return [...m.entries()];
-  }, [filtered]);
+
 
   const thread = db.tutorThreads.find((t) => t.id === threadId);
   const messages = thread?.messages ?? [];
@@ -76,6 +56,24 @@ export default function TutorPage(ctx: AppCtx) {
     setQuery('');
     inputRef.current?.focus();
   };
+
+  // Thread requested from the app drawer's History (or 'new' from its New chat button)
+  useEffect(() => {
+    if (!ctx.openThreadId) return;
+    const wanted = ctx.openThreadId;
+    ctx.setOpenThreadId(null);
+    if (wanted === 'new') newChat();
+    else if (db.tutorThreads.some((t) => t.id === wanted)) setThreadId(wanted);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ctx.openThreadId]);
+
+  // If the open thread was deleted (e.g. from the drawer), fall back to the latest chat
+  useEffect(() => {
+    if (threadId && !db.tutorThreads.some((t) => t.id === threadId)) {
+      const rest = db.tutorThreads.filter((t) => t.userId === user.id).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+      setThreadId(rest[0]?.id);
+    }
+  }, [db.tutorThreads, threadId, user.id]);
 
   const send = async (raw?: string) => {
     const q = (raw ?? query).trim();
@@ -178,61 +176,13 @@ export default function TutorPage(ctx: AppCtx) {
     return <p key={i} dangerouslySetInnerHTML={{ __html: html || '&nbsp;' }} style={{ margin: '0 0 6px' }} />;
   });
 
-  const deleteThread = (id: string) => {
-    ctx.update((d) => { d.tutorThreads = d.tutorThreads.filter((t) => t.id !== id); }, 'Chat deleted.');
-    if (id === threadId) { const rest = myThreads.filter((t) => t.id !== id); setThreadId(rest[0]?.id); }
-  };
-
-  const saveTitle = (id: string) => {
-    ctx.update((d) => { const t = d.tutorThreads.find((x) => x.id === id); if (t && editTitle.trim()) t.title = editTitle.trim().slice(0, 60); });
-    setEditingId(null);
-  };
-
   return (
     <div className="fadein">
       <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void processChatFile(f); e.target.value = ''; }} />
       <input ref={fileRef} type="file" accept="image/*,.pdf,.txt,.md" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void processChatFile(f); e.target.value = ''; }} />
 
       <div className="chat-layout">
-        {/* ---------- LEFT: history + features ---------- */}
-        <aside className="card chat-history">
-          <div style={{ padding: 14 }}>
-            <button className="btn btn-p" style={{ width: '100%', justifyContent: 'center' }} onClick={newChat}><Icon n="chat" size={16} /> New chat</button>
-            <div style={{ position: 'relative', marginTop: 10 }}>
-              <input className="input" style={{ padding: '9px 12px 9px 34px' }} placeholder="Search chats…" value={search} onChange={(e) => setSearch(e.target.value)} />
-              <span style={{ position: 'absolute', left: 11, top: 10, color: '#66708A' }}><Icon n="search" size={16} /></span>
-            </div>
-          </div>
-          <div style={{ padding: '2px 14px 14px', overflowY: 'auto' }}>
-            {filtered.length === 0 && <p className="muted small" style={{ padding: '8px 2px' }}>{search ? 'No chats match your search.' : 'No chats yet — start a new one above.'}</p>}
-            {groups.map(([label, items]) => (
-              <div key={label} style={{ marginBottom: 12 }}>
-                <div className="muted" style={{ fontSize: 11, fontWeight: 800, letterSpacing: '.06em', textTransform: 'uppercase', padding: '4px 6px' }}>{label}</div>
-                {items.map((t) => (
-                  <div key={t.id}
-                    style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 8px', borderRadius: 10, cursor: 'pointer', background: t.id === threadId ? '#EEF2FF' : 'transparent' }}
-                    onClick={() => { setThreadId(t.id); setEditingId(null); }}>
-                    {editingId === t.id ? (
-                      <span style={{ display: 'flex', gap: 6, flex: 1 }} onClick={(e) => e.stopPropagation()}>
-                        <input className="input" style={{ padding: '6px 9px', fontSize: 13 }} value={editTitle} autoFocus onChange={(e) => setEditTitle(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') saveTitle(t.id); }} />
-                        <button className="btn btn-p btn-sm" onClick={() => saveTitle(t.id)}>✓</button>
-                      </span>
-                    ) : (
-                      <>
-                        <span style={{ flex: 1, minWidth: 0 }}>
-                          <span style={{ display: 'block', fontSize: 13.5, fontWeight: t.id === threadId ? 750 : 560, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.title}</span>
-                          <span className="muted" style={{ fontSize: 11 }}>{t.subjectId ? subjectName(t.subjectId) : ''}{t.classLevel ? ` · Class ${t.classLevel}` : ''} · {t.messages.length} msgs</span>
-                        </span>
-                        <button className="btn btn-ghost btn-sm" style={{ padding: '4px 8px' }} title="Rename chat" onClick={(e) => { e.stopPropagation(); setEditingId(t.id); setEditTitle(t.title); }}><Icon n="pen" size={13} /></button>
-                        <button className="btn btn-danger btn-sm" style={{ padding: '4px 8px' }} title="Delete chat" onClick={(e) => { e.stopPropagation(); deleteThread(t.id); }}><Icon n="bad" size={13} /></button>
-                      </>
-                    )}
-                  </div>
-                ))}
-              </div>
-            ))}
-          </div>
-                  </aside>
+
 
         {/* ---------- CENTRE: chat ---------- */}
         <main className="card chat-main">
@@ -249,6 +199,7 @@ export default function TutorPage(ctx: AppCtx) {
             <select className="input" style={{ width: 'auto', padding: '7px 10px', fontSize: 13 }} value={ctx.contextClass} onChange={(e) => ctx.setContextClass(Number(e.target.value))}>
               {[9, 10, 11, 12].map((c) => <option key={c} value={c}>Class {c}</option>)}
             </select>
+            <button type="button" className="btn btn-p btn-sm" onClick={newChat}><Icon n="chat" size={15} /> New chat</button>
           </div>
 
           <div ref={scrollRef} className="chat-scroll">
