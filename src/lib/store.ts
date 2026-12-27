@@ -85,22 +85,28 @@ export function loadDB(): DB {
           db.chapters = [...buildChapters(fresh26), ...db.chapters];
           saveDB(db);
         }
-        // Class 9 real PCTB structure (PECTAA 2026–27 prep, Notif. 1238): replace placeholder
-        // Class 9 chapters + their bank questions with the verified SNC book structure.
-        // Idempotent: runs only while Bio Ch. 1 still has the old placeholder title.
-        const c9Subs: SubjectId[] = ['biology', 'mathematics', 'physics', 'chemistry', 'computer-science'];
-        const c9tbs = (db.textbooks ?? []).filter((t) => t.boardId === 'punjab' && t.classLevel === 9 && c9Subs.includes(t.subjectId));
-        const bioCh1 = db.chapters.find((c) => c.textbookId === 'punjab-2026-27-9-biology' && c.number === 1);
-        if (c9tbs.length === 10 && bioCh1 && bioCh1.title !== 'The Science of Biology') {
-          const freshCh = buildChapters(c9tbs);
-          const oldIds = new Set(db.chapters.filter((c) => c9tbs.some((t) => t.id === c.textbookId)).map((c) => c.id));
-          db.chapters = [...db.chapters.filter((c) => !oldIds.has(c.id)), ...freshCh];
-          db.questions = db.questions.filter((q) => !oldIds.has(q.chapterId));
-          const tbMap9 = new Map(c9tbs.map((t) => [t.id, { classLevel: t.classLevel, subjectId: t.subjectId, title: '', textbookId: t.id }]));
-          const regen = attachChapterIds(buildQuestions([], tbMap9), freshCh, c9tbs).map((q) => ({ ...q, id: `q${uid()}` }));
-          db.questions = [...db.questions, ...regen];
-          db.textbooks.forEach((t) => { if (t.id.startsWith('punjab-2026-27-9-')) t.edition = '2026–27 PECTAA New Syllabus — PCTB textbook · BISE 2027 smart syllabus (Notif. 1238)'; });
-          saveDB(db);
+        // Real PCTB structures (PECTAA 2026–27 prep): replace placeholder Class 9/10 chapters
+        // + their bank questions with the verified SNC book structures. Idempotent per class:
+        // runs only while that class's Biology Ch. 1 still has the old placeholder title.
+        const realSubs: SubjectId[] = ['biology', 'mathematics', 'physics', 'chemistry', 'computer-science'];
+        const realClasses: [number, string, string][] = [
+          [9, 'The Science of Biology', '2026–27 PECTAA New Syllabus — PCTB textbook · BISE 2027 smart syllabus (Notif. 1238)'],
+          [10, 'Human Digestive System', '2026–27 PECTAA New Syllabus — PCTB textbook · BISE 2027 smart syllabus (Notif. 1266)'],
+        ];
+        for (const [cls, marker, edition26] of realClasses) {
+          const ctbs = (db.textbooks ?? []).filter((t) => t.boardId === 'punjab' && t.classLevel === cls && realSubs.includes(t.subjectId));
+          const bioCh1 = db.chapters.find((c) => c.textbookId === `punjab-2026-27-${cls}-biology` && c.number === 1);
+          if (ctbs.length === 10 && bioCh1 && bioCh1.title !== marker) {
+            const freshCh = buildChapters(ctbs);
+            const oldIds = new Set(db.chapters.filter((c) => ctbs.some((t) => t.id === c.textbookId)).map((c) => c.id));
+            db.chapters = [...db.chapters.filter((c) => !oldIds.has(c.id)), ...freshCh];
+            db.questions = db.questions.filter((q) => !oldIds.has(q.chapterId));
+            const tbMapN = new Map(ctbs.map((t) => [t.id, { classLevel: t.classLevel, subjectId: t.subjectId, title: '', textbookId: t.id }]));
+            const regen = attachChapterIds(buildQuestions([], tbMapN), freshCh, ctbs).map((q) => ({ ...q, id: `q${uid()}` }));
+            db.questions = [...db.questions, ...regen];
+            db.textbooks.forEach((t) => { if (t.id.startsWith(`punjab-2026-27-${cls}-`) && t.classLevel === cls) t.edition = edition26; });
+            saveDB(db);
+          }
         }
         return db;
       }

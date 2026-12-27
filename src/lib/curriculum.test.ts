@@ -153,3 +153,78 @@ describe('Class 9 real PCTB textbooks + PECTAA 2026–27 smart syllabus (Notif. 
     expect(st[0].revisedNote).toContain('not a separate Class 9 BISE paper');
   });
 });
+
+describe('Class 10 real PCTB textbooks + PECTAA 2026–27 smart syllabus (Notif. 1266)', () => {
+  const db = seedDB();
+  const chs = (sub: string, session: string) =>
+    db.chapters.filter((c) => c.textbookId === `punjab-${session}-10-${sub}`).sort((a, b) => a.number - b.number);
+  const titles = (sub: string, session: string) => chs(sub, session).map((c) => c.title);
+
+  it('real book structures: Bio 10, Chem 13 (printed 14–26), Phy 12 (printed 10–21), Math 12, CS 8', () => {
+    expect(chs('biology', '2026-27')).toHaveLength(10);
+    expect(titles('biology', '2026-27')[0]).toBe('Human Digestive System');
+    expect(titles('biology', '2026-27')[9]).toBe('Evolution');
+    expect(chs('chemistry', '2026-27')).toHaveLength(13);
+    expect(titles('chemistry', '2026-27')[0]).toBe('States of Matter and Phase Changes');
+    expect(titles('chemistry', '2026-27')[12]).toBe('Polymers');
+    expect(chs('physics', '2026-27')).toHaveLength(12);
+    expect(titles('physics', '2026-27')[0]).toBe('Thermal Physics');
+    expect(titles('physics', '2026-27')[11]).toBe('Space and Environment');
+    expect(chs('mathematics', '2026-27')).toHaveLength(12);
+    expect(titles('mathematics', '2026-27')[0]).toBe('Complex Numbers');
+    expect(titles('mathematics', '2026-27')[11]).toBe('Probability');
+    expect(chs('computer-science', '2026-27')).toHaveLength(8);
+    expect(titles('computer-science', '2026-27')[2]).toBe('Introduction to Python Programming');
+  });
+
+  it('2026–27 exclusions per Notif. 1266; CS Unit 2 removed entirely; no other full removals', () => {
+    const bio = chs('biology', '2026-27');
+    expect(bio[0].excludedTopics).toContain('Disorders of the digestive system');
+    expect(bio[6].excludedTopics).toContain('Structure of chromosomes');
+    expect(bio.every((c) => !c.removedFromExam)).toBe(true);
+    const chem = chs('chemistry', '2026-27');
+    expect(chem[2].excludedTopics).toContain('Corrosion');
+    expect(chem.every((c) => !c.removedFromExam)).toBe(true);
+    const phy = chs('physics', '2026-27');
+    expect(phy[4].excludedTopics).toContain('Total internal reflection');
+    expect(phy.every((c) => !c.removedFromExam)).toBe(true);
+    const math = chs('mathematics', '2026-27');
+    expect(math[11].excludedTopics).toContain('Multiplication law of probability (Examples 11–13)');
+    const cs = chs('computer-science', '2026-27');
+    expect(cs[1].removedFromExam).toBe(true); // System Recovery and Advanced Maintenance
+    expect(cs[0].excludedTopics).toContain('Process scheduling concepts');
+    expect(cs[2].excludedTopics).toBeUndefined(); // Python intro: nothing excluded
+    expect(cs[6].excludedTopics).toBeUndefined(); // Applications of AI: nothing excluded
+  });
+
+  it('2025–26 books carry the same structure without any flags', () => {
+    for (const sub of ['biology', 'chemistry', 'physics', 'mathematics', 'computer-science']) {
+      expect(titles(sub, '2025-26')).toEqual(titles(sub, '2026-27'));
+      expect(chs(sub, '2025-26').every((c) => !c.removedFromExam && !c.excludedTopics)).toBe(true);
+    }
+  });
+
+  it('every Class 10 chapter has topics with outcomes; bank questions attach to the new chapters', () => {
+    for (const sub of ['biology', 'chemistry', 'physics', 'mathematics', 'computer-science']) {
+      for (const ch of chs(sub, '2026-27')) {
+        expect(ch.topics.length, ch.title).toBeGreaterThanOrEqual(2);
+        for (const t of ch.topics) expect(t.outcomes.length).toBeGreaterThanOrEqual(2);
+      }
+    }
+    expect(db.questions.some((q) => q.classLevel === 10 && q.chapterId && q.subjectId === 'biology')).toBe(true);
+    expect(db.questions.some((q) => q.classLevel === 10 && q.chapterId && q.subjectId === 'physics')).toBe(true);
+    expect(db.questions.some((q) => q.classLevel === 10 && q.chapterId && q.subjectId === 'mathematics')).toBe(true);
+    expect(db.questions.some((q) => q.classLevel === 10 && q.chapterId && q.subjectId === 'computer-science')).toBe(true);
+  });
+
+  it('Class 10 Statistics stays a labelled foundation bridge in 2026–27', () => {
+    const st = chs('statistics', '2026-27');
+    expect(st.length).toBeGreaterThanOrEqual(3);
+    expect(st[0].revisedNote).toContain('not a separate Class 10 BISE paper');
+  });
+
+  it('2026–27 Class 10 editions cite PECTAA Notif. 1266', () => {
+    const tb = db.textbooks.find((t) => t.id === 'punjab-2026-27-10-biology');
+    expect(tb?.edition).toContain('Notif. 1266');
+  });
+});

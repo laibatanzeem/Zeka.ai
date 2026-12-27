@@ -14,6 +14,7 @@ Status key: ✅ working · 🟡 foundation/stub with real behaviour · ⏳ later
 ## Phase 2 — Academic Core
 - ✅ Classes 9–12 × six subjects × Punjab Board textbook structure (24 textbooks, 150+ chapters, 400+ topics)
 - ✅ **PECTAA 2026–27 syllabus preparation**: multi-session curriculum versioning (2025–26 + 2026–27), 2026–27 default in the top-bar switcher everywhere (Learn, tutor retrieval, tests, paper/lesson generators, Admin), revised/new chapter flags, session-aware official import — see `docs/PECTAA-2026-27.md`
+- ✅ **Class 10 real PCTB textbooks + PECTAA 2026–27 smart syllabus**: verified SNC chapter structures (Biology 10, Chemistry 13 (printed 14–26), Physics 12 (printed 10–21), Mathematics 12, CS & Entrepreneurship 8 units — Unit 2 removed entirely); BISE 2027 exclusions flagged per Notification 1266 (20 Nov 2026) — see `docs/CLASS10-PUNJAB-2026-27.md`
 - ✅ **Class 9 real PCTB textbooks + PECTAA 2026–27 smart syllabus**: verified SNC chapter structures (Biology 11, Chemistry 13, Physics 9, Mathematics 13, CS & Entrepreneurship 9 units); BISE 2027 exclusions/removals flagged in Learn/Admin per Notification 1238 (6 Nov 2026) — see `docs/CLASS9-PUNJAB-2026-27.md`
 - ✅ Subject/chapter/topic views with learning outcomes, topic completion tracking
 - ✅ Chapter study notes assembled from definitions KB; content search via Tutor retrieval + Admin publishing controls

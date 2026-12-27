@@ -315,6 +315,83 @@ const C9: Partial<Record<SubjectId, Raw27[]>> = {
   ],
 };
 
+/* ---- Class 10 — real PCTB/PECTAA textbooks (Revised National Curriculum 2023) ----
+   Chapter titles verified Dec 2026 against book listings (ilmkidunya, studyplusplus,
+   MathCity, maryamnotes) and PrepSure's reproduction of PECTAA Notification
+   PECTAA/C&C Unit/2026/1266 (20 Nov 2026) for BISE 2027 exclusions. Physics book
+   chapters are numbered 10-21 and Chemistry 14-26 in print (continuation from
+   Class 9); Zekâ numbers them 1..n within the book. Same session semantics as
+   Class 9: structure in both sessions, flags only in 2026-27. See docs/CLASS10-PUNJAB-2026-27.md. */
+const C10: Partial<Record<SubjectId, Raw27[]>> = {
+  biology: [
+    { t: 'Human Digestive System', nw: true, topics: ['Structure of the digestive system', 'Digestion and absorption', 'Enzymes of digestion'], ex: ['Nutrition and its importance', 'Disorders of the digestive system'] },
+    { t: 'Human Respiratory System', nw: true, topics: ['Breathing mechanism', 'Gas exchange in the lungs', 'Transport of respiratory gases'], ex: ['Respiratory disorders and effects of smoking'] },
+    { t: 'Human Blood Circulatory System', nw: true, topics: ['Heart structure and working', 'Blood vessels and circulation', 'Blood and its components'], ex: ['Cardiovascular disorders'] },
+    { t: 'Human Urinary System', nw: true, topics: ['Kidney structure and the nephron', 'Urine formation', 'Role of the urinary system in homeostasis'], ex: ['Disorders of the kidney'] },
+    { t: 'Coordination', topics: ['Organisation of the nervous system', 'Neurons and nerve impulses', 'Endocrine glands and hormones'], ex: ['Background information', 'Table 5'] },
+    { t: 'Reproductive System', topics: ['Male reproductive system', 'Female reproductive system', 'Fertilisation and development'], ex: ['Role of hormones in sexual development'] },
+    { t: 'Inheritance', topics: ['Mendel’s investigations', 'Punnett squares and probability', 'Sex-linked inheritance'], ex: ['Structure of chromosomes'] },
+    { t: 'Biotechnology', topics: ['Recombinant DNA basics', 'PCR and genetic engineering', 'Biotechnology in medicine and agriculture'], ex: ['Introduction to biotechnology', 'Potential risks of biotechnology'] },
+    { t: 'Diseases and Immunity', topics: ['Defences of the immune system', 'Antibodies and types of immunity', 'Vaccination'], ex: ['Pathogens (Table 9.1)'] },
+    { t: 'Evolution', nw: true, topics: ['Evidence for evolution', 'Natural selection and adaptation', 'Human evolution'], ex: ['Darwin’s observations', 'Species and speciation'] },
+  ],
+  chemistry: [
+    { t: 'States of Matter and Phase Changes', topics: ['Kinetic theory and states of matter', 'Phase changes and energy changes', 'Diffusion and solubility'], ex: ['Heating and cooling curves', 'Importance of rates of diffusion of medicine in the human body'] },
+    { t: 'Stoichiometry', topics: ['Balancing and mole ratios', 'Percentage composition', 'Empirical formulas from reaction data'], ex: ['Limiting reactant', 'Yield'] },
+    { t: 'Electrochemistry', topics: ['Oxidation numbers', 'Galvanic (voltaic) cells', 'Electrolysis basics'], ex: ['Oxidation–reduction reactions (16.5)', 'Electrolysis of aqueous metal-halide, dilute sulphuric acid and copper sulphate solutions, and molten lead(II) chloride', 'Corrosion', 'Order of reactivity of metals using voltage data'] },
+    { t: 'Reaction Kinetics', nw: true, topics: ['Rate of a chemical reaction', 'Measuring reaction rates', 'Catalysts and energy profiles'], ex: ['Change in mass during a chemical reaction', 'Change in temperature during a chemical reaction', 'Factors affecting the rates of reaction', 'Importance of chemical kinetics in food industries'] },
+    { t: 'Salts', topics: ['Types of salts', 'Preparation of salts', 'Tests for ions'], ex: ['Reactions of acids with insoluble bases'] },
+    { t: 'Nitrogen and Sulphur', nw: true, topics: ['Nitrogen: occurrence and compounds', 'Ammonia and fertilisers', 'Sulphur compounds'], ex: ['Sulphuric acid', 'Reactivity series of metals', 'Role of oxides of nitrogen in spreading air pollutants'] },
+    { t: 'Water', nw: true, topics: ['Composition and properties of water', 'Hard and soft water', 'Water quality and purification'], ex: ['Treatment of domestic water', 'Water scarcity in Pakistan', 'Elements essential in plant growth'] },
+    { t: 'Organic Chemistry', topics: ['Classification of organic compounds', 'Bonding in organic compounds', 'Naming simple organic compounds'], ex: ['Isomerism', 'Functional groups', 'Alcohols, carboxylic acids and esters (21.6, parts 4–6)'] },
+    { t: 'Hydrocarbons', nw: true, topics: ['Alkanes', 'Alkenes and alkynes', 'Uses of hydrocarbons'], ex: ['Sources of organic compounds', 'Refining of petroleum'] },
+    { t: 'Monohydroxy Alkane and Alcohols', nw: true, topics: ['Methanol and ethanol', 'Properties of alcohols'], ex: ['Applications of alcohols as fuels', 'Role of ethanol in industries', 'Impact of alcohols on daily life'] },
+    { t: 'Carboxylic Acid', nw: true, topics: ['Carboxylic acids: structure and properties', 'Reactions of ethanoic acid', 'Esters basics'], ex: ['Industrial applications of carboxylic acid and esters', 'Carboxylic acids and esters in daily life'] },
+    { t: 'Biochemistry', nw: true, topics: ['Carbohydrates', 'Proteins and enzymes', 'Lipids and nucleic acids'], ex: ['Vitamins', 'Applications of biochemistry'] },
+    { t: 'Polymers', nw: true, topics: ['Monomers and polymerisation', 'Natural and synthetic polymers', 'Properties of polymers'], ex: ['Plastics', 'Importance of polymers in the textile industry', 'Adverse effects of plastics'] },
+  ],
+  physics: [
+    { t: 'Thermal Physics', nw: true, topics: ['Temperature and internal energy', 'Heat and change of state', 'Thermal expansion'], ex: ['Specific heat capacity', 'Evaporation', 'Superconductivity'] },
+    { t: 'Transfer of Thermal Energy', nw: true, topics: ['Conduction', 'Convection', 'Applications of heat transfer'], ex: ['Heat transfer through radiation'] },
+    { t: 'Waves', nw: true, topics: ['Wave types, amplitude, frequency and wavelength', 'Wave speed equation', 'Reflection and refraction of waves'], ex: ['Properties of waves', 'Seismic and tsunami waves'] },
+    { t: 'Sound', nw: true, topics: ['Production and propagation of sound', 'Pitch, loudness and quality', 'Musical instruments'], ex: ['Reflection of sound (echo)', 'Refraction and diffraction of sound', 'Acoustic protection of buildings'] },
+    { t: 'Light', nw: true, topics: ['Reflection of light', 'Refraction of light', 'Lenses and image formation'], ex: ['Refraction through a prism', 'Total internal reflection', 'Optical fibres', 'Optical devices', 'Gravitational lens and acoustic lens', 'Dispersion of light by a prism'] },
+    { t: 'Electrostatics', topics: ['Charge and the electroscope', 'Electric field and field lines', 'Electric potential'], ex: ['Applications of electrostatics', 'Conduction of electric charges', 'Accumulation of charges'] },
+    { t: 'Electricity', topics: ['Current, voltage and resistance', 'Ohm’s law', 'Series and parallel circuits', 'Electric power and energy'], ex: ['Combination of resistances (Example 16.2)', 'Resistor colour codes', 'Common uses of electricity', 'Household circuits and safety measures'] },
+    { t: 'Electromagnetism', topics: ['Magnetic field of a current', 'Force on a current-carrying conductor', 'Electromagnetic induction basics'], ex: ['Electric motor', 'Uses of the magnetic effects of current'] },
+    { t: 'Electromagnetic Induction and Electromagnetic Waves', topics: ['Faraday’s law of induction', 'Transformers', 'Electromagnetic waves and the spectrum'], ex: ['A.C. generator', 'Deflection of an electron beam in electric and magnetic fields', 'Waveform on an oscilloscope', 'Scattering of light in the atmosphere'] },
+    { t: 'Electronics', nw: true, topics: ['Semiconductor diodes', 'Transistors', 'Introduction to logic gates'], ex: ['Analogue and digital electronics', 'Boolean logic', 'Applications of logic gates'] },
+    { t: 'Atomic and Nuclear Physics', topics: ['Half-life', 'Nuclear fission and fusion', 'Nuclear energy and reactors'], ex: ['Atomic structure', 'Atomic nucleus', 'Isotopes', 'Radioactive decay', 'Effects and uses of nuclear radiation'] },
+    { t: 'Space and Environment', nw: true, topics: ['The solar system and planets', 'Satellites and space exploration', 'Environment and space science'], ex: ['Sun and planetary data'] },
+  ],
+  mathematics: [
+    { t: 'Complex Numbers', nw: true, topics: ['Imaginary unit and complex numbers', 'Algebra of complex numbers', 'Modulus and conjugate concepts', 'Quadratic equations with complex roots'], ex: ['Properties of the complex conjugate (proofs, Examples 11–14)', 'Properties of the modulus (proofs, Examples 15–16)', 'Simultaneous linear equations with complex coefficients (Example 21)'] },
+    { t: 'Quadratic Equations and Inequalities', topics: ['Solving quadratic equations', 'Discriminant and nature of roots', 'Quadratic inequalities', 'Graphical solution basics'], ex: ['Solution of a quadratic equation by graphs (Example 5)', 'Intersection of a linear and a quadratic function graphically (Example 8)', 'Examples 12–13', 'Solution of quadratic inequalities in one unknown (Examples 16–17)', 'Applications of quadratic equations in the real world (Examples 19–21)'] },
+    { t: 'Matrices and Determinants', topics: ['Matrix operations', 'Determinants and inverses', 'Solving linear systems with matrices'], ex: ['Associative and distributive laws of matrix multiplication', 'Challenge: (AB)⁻¹ = B⁻¹A⁻¹', 'Applications of matrices in real-world problems (Examples 12–13)', 'Role of mathematics in scientific theories and technological advancement'] },
+    { t: 'Functions and Graphs', topics: ['Types of functions', 'Domain and range', 'Function graphs and transformations'], ex: ['Real-life problems involving functions (Examples 15–16)', 'Real-life problems involving absolute-valued functions (Examples 17–18)'] },
+    { t: 'Algebraic Fractions', topics: ['Simplifying algebraic fractions', 'Fraction equations', 'Reducing equations to quadratic form'], ex: ['Exponential equations (Type ii), reciprocal equations (Type iii) and (x+a)(x+b)(x+c)(x+d)=k (Type iv) (Examples 11–13)', 'Real-world problems (Examples 14–15)'] },
+    { t: 'Vectors in Plane', nw: true, topics: ['Vector concepts and notation', 'Addition and scalar multiplication', 'Position vectors and midpoint'], ex: ['Translation by a vector (Example 9)', 'Geometric problems involving vectors (Examples 10–13)'] },
+    { t: 'Trigonometry', topics: ['Trigonometric ratios and identities', 'Heights and distances in two dimensions', 'Angles in standard position'], ex: ['Simple trigonometric problems in three dimensions (Examples 8–9)', 'Three-figure bearing (Examples 12–14)'] },
+    { t: 'Chords and Arcs of a Circle', nw: true, topics: ['Chords and distance from the centre', 'Central angles and arcs', 'Inscribed angles'], ex: ['Theorems on congruent arcs, chords and central angles (Examples 8–11)'] },
+    { t: 'Tangent and Angles of a Circle', nw: true, topics: ['Tangent properties', 'Angle between a tangent and a chord', 'Cyclic quadrilaterals'] },
+    { t: 'Practical Geometry of Circles', nw: true, topics: ['Constructing tangents to a circle', 'Circumscribed and inscribed circles', 'Circle constructions'], ex: ['Completing a circle without finding its centre (10.1.4)'] },
+    { t: 'Information Handling', nw: true, topics: ['Frequency distributions', 'Mean, median and mode for grouped data', 'Graphs of grouped data'], ex: ['Cumulative frequency polygon (ogive) and steps for its construction', 'Variance and standard deviation for grouped data (Example 11)'] },
+    { t: 'Probability', nw: true, topics: ['Events and probability basics', 'Addition law for mutually exclusive events', 'Tree diagrams'], ex: ['Addition law for non-mutually exclusive events (Examples 8, 10)', 'Multiplication law of probability (Examples 11–13)'] },
+  ],
+  'computer-science': [
+    { t: 'Operating Systems: Structure and Services', topics: ['Functions of an operating system', 'Types of operating systems', 'User interface and OS services'], ex: ['Process scheduling concepts'] },
+    { t: 'System Recovery and Advanced Maintenance', rm: true, topics: ['System recovery basics', 'Advanced maintenance tools', 'Diagnosing advanced system issues'] },
+    { t: 'Introduction to Python Programming', nw: true, topics: ['Python basics: syntax and output', 'Variables and data types', 'Input, operators and expressions'] },
+    { t: 'Control Structures in Python', nw: true, topics: ['Conditional statements (if/else)', 'Loops: for and while', 'Nested control structures'] },
+    { t: 'Data Science', topics: ['What is data science?', 'Data collection and cleaning', 'Presenting data basics'], ex: ['Tools for data visualization'] },
+    { t: 'Introduction to Artificial Intelligence (AI) and Machine Learning (ML)', nw: true, topics: ['What are AI and machine learning?', 'Types of machine learning', 'Training data and models'], ex: ['Linear regression'] },
+    { t: 'Applications of AI', nw: true, topics: ['AI in daily life', 'AI in medicine, education and transport', 'The future of AI'] },
+    { t: 'Digital Entrepreneurship', nw: true, topics: ['Digital entrepreneurship basics', 'Starting an online business', 'Digital marketing basics'], ex: ['Ethical business practice & digital ethics', 'Legal framework & compliance'] },
+  ],
+};
+
+const REAL: Partial<Record<number, Partial<Record<SubjectId, Raw27[]>>>> = { 9: C9, 10: C10 };
+
 export const SESSIONS = ['2026-27', '2025-26'] as const;
 export type SyllabusSession = (typeof SESSIONS)[number];
 
@@ -332,7 +409,9 @@ export function buildTextbooks(boardId = 'punjab', session: SyllabusSession = '2
         edition: session === '2026-27'
           ? cls === 9
             ? '2026–27 PECTAA New Syllabus — PCTB textbook · BISE 2027 smart syllabus (Notif. 1238)'
-            : '2026–27 PECTAA New Syllabus — Punjab Textbook Board'
+            : cls === 10
+              ? '2026–27 PECTAA New Syllabus — PCTB textbook · BISE 2027 smart syllabus (Notif. 1266)'
+              : '2026–27 PECTAA New Syllabus — Punjab Textbook Board'
           : '2025–26 Punjab Textbook Board',
         publisher: 'Punjab Textbook Board',
       });
@@ -357,9 +436,10 @@ export function buildChapters(textbooks: Textbook[]): Chapter[] {
     const is26 = tb.session === '2026-27';
     // Class 9: real PCTB book structure (both sessions — books effective 2025–26);
     // PECTAA 2026–27 smart-syllabus exclusions/removals flagged only for 2026–27.
-    const real9 = tb.classLevel === 9 ? C9[tb.subjectId] : undefined;
-    if (real9) {
-      real9.forEach((r, i) => {
+    const real = REAL[tb.classLevel]?.[tb.subjectId];
+    if (real) {
+      const notif = tb.classLevel === 10 ? '1266, 20 Nov 2026' : '1238, 6 Nov 2026';
+      real.forEach((r, i) => {
         out.push({
           id: `${tb.id}-ch${i + 1}`,
           textbookId: tb.id,
@@ -371,10 +451,10 @@ export function buildChapters(textbooks: Textbook[]): Chapter[] {
           excludedTopics: is26 && !r.rm && r.ex?.length ? [...r.ex] : undefined,
           revisedNote: is26
             ? r.rm
-              ? 'Removed entirely from the BISE 2027 scope by the PECTAA 2026–27 smart syllabus (Notification PECTAA/C&C Unit/2026/1238, 6 Nov 2026). The chapter remains in the PCTB textbook — read it for understanding; it will not be asked in the 2027 board paper.'
+              ? `Removed entirely from the BISE 2027 scope by the PECTAA 2026–27 smart syllabus (Notification PECTAA/C&C Unit/2026/${notif}). The chapter remains in the PCTB textbook — read it for understanding; it will not be asked in the 2027 board paper.`
               : r.ex?.length
-                ? '2026–27 smart syllabus (PECTAA Notification 1238, 6 Nov 2026): the excluded topics listed for this chapter — and specific exercise questions — will not be asked in BISE 2027. Everything else in the chapter remains examinable.'
-                : '2026–27 (PECTAA smart syllabus, Notification 1238): no section of this chapter is excluded, though specific exercise questions are. Everything in this chapter remains examinable.'
+                ? `2026–27 smart syllabus (PECTAA Notification ${notif}): the excluded topics listed for this chapter — and specific exercise questions — will not be asked in BISE 2027. Everything else in the chapter remains examinable.`
+                : `2026–27 (PECTAA smart syllabus, Notification ${notif}): no section of this chapter is excluded, though specific exercise questions are. Everything in this chapter remains examinable.`
             : undefined,
           topics: mkTopics(tb.id, i + 1, r.t, r.topics, i),
         });
@@ -383,7 +463,7 @@ export function buildChapters(textbooks: Textbook[]): Chapter[] {
     }
     const raw = C[`${tb.classLevel}-${tb.subjectId}`] ?? [];
     // Statistics in Class 9 is not a separate BISE paper in Punjab — label honestly as a foundation bridge.
-    const statsBridge = tb.classLevel === 9 && tb.subjectId === 'statistics' && is26;
+    const statsBridge = (tb.classLevel === 9 || tb.classLevel === 10) && tb.subjectId === 'statistics' && is26;
     raw.forEach(([title, topics], i) => {
       const flag = (i + tb.classLevel) % 5 === 0;
       const revised = (i + tb.classLevel) % 3 === 0;
@@ -395,7 +475,7 @@ export function buildChapters(textbooks: Textbook[]): Chapter[] {
         published: true,
         isNew: is26 && !statsBridge && flag,
         revisedNote: statsBridge
-          ? 'Foundation module: Statistics is not a separate Class 9 BISE paper in Punjab (it begins in Class 11). This bridge content supports Mathematics Ch. 12 (Information Handling) and data skills across Class 9 science subjects.'
+          ? `Foundation module: Statistics is not a separate Class ${tb.classLevel} BISE paper in Punjab (it begins in Class 11). This bridge content supports the Mathematics Information Handling chapter and data skills across Class ${tb.classLevel} science subjects.`
           : is26 && revised
             ? 'Revised for 2026–27 (PECTAA): SLOs rewritten toward conceptual understanding, application and competency-based assessment; rote-heavy content reduced. Seed alignment — administrators: replace with the official scheme of studies via Admin → Curriculum import.'
             : undefined,
@@ -411,14 +491,14 @@ export const DEFINITIONS: Definition[] = [
   { term: 'Newton’s second law', urdu: 'نیوٹن کا دوسرا قانون', subjectId: 'physics', chapterTitle: 'Dynamics', definition: 'The acceleration of an object is directly proportional to the net force acting on it and inversely proportional to its mass. Formula: F = ma, where F is net force (newton), m is mass (kg) and a is acceleration (m/s²).', example: 'A 2 kg trolley pushed with 10 N accelerates at a = F/m = 5 m/s².' },
   { term: 'Momentum', urdu: 'مومنٹم', subjectId: 'physics', chapterTitle: 'Dynamics', definition: 'Momentum is the product of mass and velocity of a body: p = mv. Its unit is kg·m/s. Total momentum is conserved in collisions when no external force acts.', example: 'A 1.5 kg ball moving at 4 m/s has momentum 6 kg·m/s.' },
   { term: 'Work', urdu: 'کام', subjectId: 'physics', chapterTitle: 'Work, Energy and Power', definition: 'Work is done when a force causes displacement along its direction: W = F × d × cosθ. Unit is the joule (J).', example: 'Lifting a 10 N load by 2 m does 20 J of work.' },
-  { term: 'Ohm’s law', urdu: 'اوم کا قانون', subjectId: 'physics', chapterTitle: 'Current Electricity', definition: 'For a conductor at constant temperature, the current through it is directly proportional to the potential difference across it: V = IR. Resistance R is measured in ohms (Ω).' },
+  { term: 'Ohm’s law', urdu: 'اوم کا قانون', subjectId: 'physics', chapterTitle: 'Electricity', definition: 'For a conductor at constant temperature, the current through it is directly proportional to the potential difference across it: V = IR. Resistance R is measured in ohms (Ω).' },
   { term: 'Acceleration', urdu: 'اسراع', subjectId: 'physics', chapterTitle: 'Kinematics', definition: 'Acceleration is the rate of change of velocity: a = (v − u)/t. Unit is m/s².' },
   { term: 'Kinetic energy', urdu: 'حرکی توانائی', subjectId: 'physics', chapterTitle: 'Work, Energy and Power', definition: 'Energy possessed by a moving body: Ek = ½mv². Unit is the joule.', example: 'A 2 kg object at 3 m/s has Ek = ½×2×9 = 9 J.' },
   { term: 'Pressure', urdu: 'دباؤ', subjectId: 'physics', chapterTitle: 'Mechanical Properties of Matter', definition: 'Pressure is force per unit area: P = F/A. Its SI unit is the pascal (Pa). Liquids exert pressure that increases with depth.' },
   { term: 'Mole', urdu: 'مول', subjectId: 'chemistry', chapterTitle: 'Basic Concepts', definition: 'One mole is the amount of substance containing 6.022×10²³ particles (Avogadro’s number). Molar mass in grams numerically equals relative formula mass.', example: '180 g of glucose (M = 180 g/mol) is exactly 1 mole.' },
   { term: 'Covalent bond', urdu: 'اشتراکی بندھن', subjectId: 'chemistry', chapterTitle: 'Chemical Bonding', definition: 'A bond formed by sharing a pair of electrons between two atoms. Examples: H₂, CH₄ and H₂O. Covalent compounds generally have low melting points and do not conduct electricity.' },
   { term: 'Ionic bond', urdu: 'آئنک بندھن', subjectId: 'chemistry', chapterTitle: 'Chemical Bonding', definition: 'A bond formed by complete transfer of electrons from a metal to a non-metal, producing oppositely charged ions. Ionic compounds have high melting points and conduct electricity when molten or dissolved.' },
-  { term: 'Acid', urdu: 'تیزاب', subjectId: 'chemistry', chapterTitle: 'Acids, Bases and Salts', definition: 'An acid is a substance that produces H⁺ ions in aqueous solution (Arrhenius definition) or donates a proton (Brønsted–Lowry). Acids turn blue litmus red and have pH below 7.' },
+  { term: 'Acid', urdu: 'تیزاب', subjectId: 'chemistry', chapterTitle: 'Salts', definition: 'An acid is a substance that produces H⁺ ions in aqueous solution (Arrhenius definition) or donates a proton (Brønsted–Lowry). Acids turn blue litmus red and have pH below 7.' },
   { term: 'Oxidation', urdu: 'آکسیڈیشن', subjectId: 'chemistry', chapterTitle: 'Electrochemistry', definition: 'Loss of electrons (increase in oxidation number). The reverse, gain of electrons, is reduction. Oxidation and reduction always occur together (redox).' },
   { term: 'Equilibrium constant (Kc)', urdu: 'توازنِ مستقل', subjectId: 'chemistry', chapterTitle: 'Chemical Equilibrium', definition: 'For aA + bB ⇌ cC + dD, Kc = [C]ᶜ[D]ᵈ / [A]ᵃ[B]ᵇ at a given temperature. Le Chatelier’s principle predicts how equilibrium shifts when conditions change.' },
   { term: 'Cell', urdu: 'خلیہ', subjectId: 'biology', chapterTitle: 'The Cell', definition: 'The cell is the smallest structural and functional unit of life. All living organisms are made of one or more cells; the cell controls its activities through organelles such as the nucleus, mitochondria and ribosomes.' },
