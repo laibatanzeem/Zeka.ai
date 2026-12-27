@@ -22,7 +22,6 @@ const DEMOS: { role: Role; email: string; label: string; desc: string }[] = [
 const ECO = [
   { icon: 'grad', title: 'Zekâ Learn', body: 'AI tutor, lessons, MCQs, practice, assessments and progress tracking.' },
   { icon: 'present', title: 'Zekâ Teach', body: 'Lesson planning, paper creation, answer checking and classroom tools.' },
-  { icon: 'building', title: 'Zekâ Schools', body: 'School administration, student records, teachers and analytics.' },
   { icon: 'brain', title: 'Zekâ Intelligence', body: 'Online AI, offline AI, educational knowledge and intelligent assessment.' },
 ];
 
@@ -133,11 +132,6 @@ export default function Landing({ db, onLogin, onRegister, toast }: Props) {
     <div>
       <header style={{ background: '#fff', borderBottom: '1px solid #E4E8F2', padding: '12px 30px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, position: 'sticky', top: 0, zIndex: 30 }}>
         <Logo />
-        <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-          <span className="chip chip-blue">PECTAA 2026–27 Syllabus · Classes 9–12</span>
-          <span className="chip">English · اردو · Roman Urdu</span>
-          <a className="btn btn-p btn-sm" href="#demos">Try a demo</a>
-        </div>
       </header>
 
       <div style={{ maxWidth: 1160, margin: '0 auto', padding: '30px 22px 10px' }}>
@@ -148,7 +142,7 @@ export default function Landing({ db, onLogin, onRegister, toast }: Props) {
               <span className="chip" style={{ background: 'rgba(255,255,255,.14)', color: '#fff' }}>ONE CONNECTED EDUCATION ECOSYSTEM</span>
               <h1 style={{ fontSize: 38, lineHeight: 1.15, margin: '16px 0 10px' }}>Assalam-o-Alaikum.<br />Meet <span style={{ background: 'linear-gradient(92deg,#8FA8FF,#B79CFF)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Zekâ AI</span></h1>
               <p style={{ color: '#C3CFEF', lineHeight: 1.65, fontSize: 16, margin: '0 0 18px', maxWidth: 540 }}>
-                One platform for students, teachers and schools — curriculum-aligned AI tutoring trained on the
+                One platform for students and teachers — curriculum-aligned AI tutoring trained on the
                 full Punjab Board syllabus, chapter tests on demand, teacher paper generation, and offline learning.
               </p>
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
@@ -176,7 +170,7 @@ export default function Landing({ db, onLogin, onRegister, toast }: Props) {
         </div>
 
         {/* Ecosystem cards */}
-        <div className="grid g4" style={{ marginBottom: 18 }}>
+        <div className="grid g3" style={{ marginBottom: 18 }}>
           {ECO.map((c) => (
             <div key={c.title} className="eco-card">
               <div className="ic"><Icon n={c.icon} size={26} /></div>
@@ -196,7 +190,6 @@ export default function Landing({ db, onLogin, onRegister, toast }: Props) {
               </button>
             ))}
           </div>
-          <img src="/assets/ecosystem.jpg" alt="Zekâ AI ecosystem — Learn, Teach, Schools, Intelligence" style={{ width: '100%', borderRadius: 14, marginTop: 16, border: '1px solid #E4E8F2' }} />
         </div>
 
         {/* Demos + auth */}
