@@ -145,7 +145,9 @@ export function LearnPage(ctx: AppCtx) {
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start' }}>
               <div><h3 style={{ margin: '0 0 4px' }}>Chapter {chapters.find((c) => c.id === notesFor)?.number}: {chapters.find((c) => c.id === notesFor)?.title}</h3>
-                <p className="muted small" style={{ margin: 0 }}>Study notes assembled from the knowledge base for this chapter.</p></div>
+                <p className="muted small" style={{ margin: 0 }}>Study notes assembled from the knowledge base for this chapter.</p>
+                {chapters.find((c) => c.id === notesFor)?.removedFromExam && <p className="small" style={{ margin: '6px 0 0', color: '#991B1B' }}><b>Note:</b> this chapter is removed entirely from the BISE 2027 scope (PECTAA 2026–27 smart syllabus, Notif. 1238) — read for understanding; it will not be asked in the 2027 paper.</p>}
+                {(chapters.find((c) => c.id === notesFor)?.excludedTopics?.length ?? 0) > 0 && <p className="small muted" style={{ margin: '6px 0 0' }}>Some topics in this chapter are excluded from BISE 2027 — see the amber box in the chapter's topic list.</p>}</div>
               <button className="btn btn-ghost btn-sm" onClick={() => setNotesFor(null)}>Close</button>
             </div>
             {chapterNotes(db, chapters.find((c) => c.id === notesFor)!).map((n) => (
@@ -170,7 +172,7 @@ export function LearnPage(ctx: AppCtx) {
                 <div style={{ display: 'flex', gap: 13, alignItems: 'center' }}>
                   <span style={{ width: 42, height: 42, borderRadius: 12, background: 'linear-gradient(135deg,#4169F5,#7657E8)', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800 }}>{ch.number}</span>
                   <div>
-                    <b style={{ fontSize: 16 }}>{ch.title}</b>{ch.isNew && <span className="chip chip-violet" style={{ marginLeft: 8 }}>New in 2026–27</span>}{ch.revisedNote && !ch.isNew && <span className="chip chip-blue" style={{ marginLeft: 8 }}>Revised 2026–27</span>}
+                    <b style={{ fontSize: 16 }}>{ch.title}</b>{ch.removedFromExam ? <span className="chip" style={{ marginLeft: 8, background: '#FEE2E2', color: '#991B1B' }}>Not in BISE 2027</span> : ch.isNew ? <span className="chip chip-violet" style={{ marginLeft: 8 }}>New in 2026–27</span> : ch.revisedNote && <span className="chip chip-blue" style={{ marginLeft: 8 }}>Revised 2026–27</span>}
                     <div className="muted small">{ch.topics.length} topics · {qs} practice questions · {done}/{ch.topics.length} completed</div>
                   </div>
                 </div>
@@ -184,6 +186,18 @@ export function LearnPage(ctx: AppCtx) {
               <div className="bar" style={{ marginTop: 12 }}><i style={{ width: `${ch.topics.length ? (done / ch.topics.length) * 100 : 0}%` }} /></div>
               {open && (
                 <div style={{ marginTop: 14, display: 'grid', gap: 9 }}>
+                  {ch.removedFromExam && (
+                    <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', borderRadius: 12, padding: '12px 14px', fontSize: 13.5, lineHeight: 1.6 }}>
+                      <b style={{ color: '#991B1B' }}>Removed entirely for BISE 2027.</b> Under the PECTAA 2026–27 smart syllabus (Notification 1238, 6 Nov 2026) this chapter will <b>not</b> be asked in the 2027 board paper. It remains in your PCTB textbook — study it for understanding if your teacher covers it.
+                    </div>
+                  )}
+                  {ch.excludedTopics && ch.excludedTopics.length > 0 && (
+                    <div style={{ background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: 12, padding: '12px 14px', fontSize: 13.5, lineHeight: 1.6 }}>
+                      <b>Excluded from BISE 2027</b> <span className="muted">(PECTAA 2026–27 smart syllabus, Notif. 1238 — specific exercise questions are also excluded):</span>
+                      <ul style={{ margin: '6px 0', paddingLeft: 18 }}>{ch.excludedTopics.map((x) => <li key={x} style={{ textDecoration: 'line-through' }}>{x}</li>)}</ul>
+                      <span className="muted">Everything else in this chapter remains examinable.</span>
+                    </div>
+                  )}
                   {ch.topics.map((t) => (
                     <div key={t.id} style={{ background: '#F7F8FC', border: '1px solid #E4E8F2', borderRadius: 12, padding: '12px 14px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>

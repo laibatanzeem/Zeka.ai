@@ -10,7 +10,7 @@ describe('test generation from ANY chapter (user-reported gap)', () => {
 
   it('creates a full mixed test for a chapter with an empty bank pool', () => {
     // Computer Science Class 9 has almost no bank questions — generation must still work.
-    const qs = makeGeneratedForChapter(db, 9, 'computer-science', 'Fundamentals of Computer', { mcq: 4, short: 2, conceptual: 1 });
+    const qs = makeGeneratedForChapter(db, 9, 'computer-science', 'Introduction to Computational Systems', { mcq: 4, short: 2, conceptual: 1 });
     expect(qs.length).toBe(7);
     expect(qs.filter((q) => q.type === 'mcq')).toHaveLength(4);
     for (const q of qs) {
@@ -22,7 +22,7 @@ describe('test generation from ANY chapter (user-reported gap)', () => {
 
   it('paper generator fills requested counts even when the bank cannot', () => {
     const paper = generatePaper(db, 'u-teacher', {
-      classLevel: 9, subjectId: 'computer-science', chapterTitles: ['Hardware and Software'],
+      classLevel: 9, subjectId: 'computer-science', chapterTitles: ['Introduction to Computer Networks'],
       counts: { mcq: 5, short: 3, long: 1, numerical: 0, conceptual: 2 },
       difficultyMix: { easy: 40, medium: 40, hard: 20 }, timeAllowed: 60, kind: 'test',
     });

@@ -90,3 +90,66 @@ describe('2026-27 PECTAA syllabus preparation', () => {
     }
   });
 });
+
+describe('Class 9 real PCTB textbooks + PECTAA 2026–27 smart syllabus (Notif. 1238)', () => {
+  const db = seedDB();
+  const chs = (sub: string, session: string) =>
+    db.chapters.filter((c) => c.textbookId === `punjab-${session}-9-${sub}`).sort((a, b) => a.number - b.number);
+  const titles = (sub: string, session: string) => chs(sub, session).map((c) => c.title);
+
+  it('Biology Class 9 has the real 11-chapter SNC structure', () => {
+    expect(titles('biology', '2026-27')).toEqual([
+      'The Science of Biology', 'Biodiversity', 'The Cell', 'Cell Cycle', 'Tissues, Organs and Organ Systems',
+      'Biomolecules', 'Enzymes', 'Bioenergetics', 'Plant Physiology', 'Reproduction in Plants', 'Biostatistics',
+    ]);
+  });
+
+  it('2026–27 exclusions/removals are flagged per subject (PECTAA Notif. 1238)', () => {
+    const bio = chs('biology', '2026-27');
+    expect(bio[10].removedFromExam).toBe(true); // Biostatistics removed entirely
+    expect(bio[0].excludedTopics).toContain('Careers in Biology');
+    expect(bio[7].excludedTopics).toContain('Use of respiratory energy in the body');
+    const chem = chs('chemistry', '2026-27');
+    expect(chem).toHaveLength(13);
+    expect(chem[11].removedFromExam).toBe(true); // Empirical Data Collection and Analysis
+    expect(chem[12].removedFromExam).toBe(true); // Laboratory and Practical Skills
+    expect(chem[9].excludedTopics?.some((x) => x.includes('Global warming'))).toBe(true);
+    const math = chs('mathematics', '2026-27');
+    expect(math).toHaveLength(13);
+    expect(math[7].title).toBe('Logic');
+    expect(math[7].removedFromExam).toBe(true);
+    expect(math[12].excludedTopics).toContain('Expected frequency');
+    const phys = chs('physics', '2026-27');
+    expect(phys).toHaveLength(9);
+    expect(phys[7].title).toBe('Magnetism');
+    expect(phys[7].excludedTopics).toContain('Domain theory of magnetism');
+    const cs = chs('computer-science', '2026-27');
+    expect(cs).toHaveLength(9);
+    expect(cs[1].removedFromExam).toBe(true); // System Design and Troubleshooting
+    expect(cs[4].excludedTopics).toContain('Styling with CSS');
+  });
+
+  it('2025–26 has the same real books but no exclusion/removal flags', () => {
+    for (const sub of ['biology', 'chemistry', 'physics', 'mathematics', 'computer-science']) {
+      expect(titles(sub, '2025-26')).toEqual(titles(sub, '2026-27'));
+      expect(chs(sub, '2025-26').every((c) => !c.removedFromExam && !c.excludedTopics && !c.isNew && !c.revisedNote)).toBe(true);
+    }
+  });
+
+  it('every Class 9 chapter has examinable topics with outcomes; bank questions attach', () => {
+    for (const sub of ['biology', 'chemistry', 'physics', 'mathematics', 'computer-science']) {
+      for (const ch of chs(sub, '2026-27')) {
+        expect(ch.topics.length, ch.title).toBeGreaterThanOrEqual(2);
+        for (const t of ch.topics) expect(t.outcomes.length).toBeGreaterThanOrEqual(2);
+      }
+    }
+    expect(db.questions.some((q) => q.classLevel === 9 && q.chapterId && q.subjectId === 'biology')).toBe(true);
+    expect(db.questions.some((q) => q.classLevel === 9 && q.chapterId && q.subjectId === 'physics')).toBe(true);
+  });
+
+  it('Class 9 Statistics stays a labelled foundation bridge in 2026–27', () => {
+    const st = chs('statistics', '2026-27');
+    expect(st.length).toBeGreaterThanOrEqual(3);
+    expect(st[0].revisedNote).toContain('not a separate Class 9 BISE paper');
+  });
+});

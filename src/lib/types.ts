@@ -78,6 +78,10 @@ export interface Chapter {
   /** set when this chapter was added/revised in a newer syllabus session (seed alignment — replace via official import) */
   revisedNote?: string;
   isNew?: boolean;
+  /** 2026–27 smart syllabus (BISE 2027): topics in this chapter excluded from the board exam */
+  excludedTopics?: string[];
+  /** chapter removed entirely from the 2026–27 board-exam scope (still present in the textbook) */
+  removedFromExam?: boolean;
 }
 
 export interface Definition {

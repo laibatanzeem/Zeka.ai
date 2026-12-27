@@ -239,6 +239,82 @@ const C: Record<string, Raw> = {
   ],
 };
 
+/* ---- Class 9 — real PCTB/PECTAA textbooks (Revised National Curriculum 2023) ----
+   Chapter titles verified Dec 2026 against book listings (AfrazAcademy, ilmkidunya) and
+   syllabus reproductions (PrepSure, parho.pk). `ex` = topics excluded from BISE 2027 by the
+   PECTAA 2026–27 smart syllabus — Notification PECTAA/C&C Unit/2026/1238 (6 Nov 2026);
+   `rm` = chapter removed entirely for BISE 2027 (still in the textbook); `nw` = new chapter
+   in the SNC book structure. These books are effective from 2025–26, so the structure applies
+   to both sessions; exclusion/removal flags apply only to 2026–27. See docs/CLASS9-PUNJAB-2026-27.md. */
+type Raw27 = { t: string; topics: string[]; ex?: string[]; rm?: boolean; nw?: boolean };
+const C9: Partial<Record<SubjectId, Raw27[]>> = {
+  biology: [
+    { t: 'The Science of Biology', topics: ['Biology and its branches', 'The scientific method', 'Theory, hypothesis and law'], ex: ['Relation of Biology with other sciences', 'Careers in Biology', 'Science as a collaborative field', 'Malaria — an example of the biological method', 'Key Points'] },
+    { t: 'Biodiversity', topics: ['Biodiversity and levels of diversity', 'Classification and taxonomic ranks', 'Binomial nomenclature'], ex: ['Advantages of classification', 'History of classification', 'Key Points'] },
+    { t: 'The Cell', topics: ['History of cell discovery and cell theory', 'Cell structure and organelles', 'Specialised cells'], ex: ['Structural advantages of plant and animal cells', 'Division of labour within and across cells', 'Key Points'] },
+    { t: 'Cell Cycle', topics: ['The cell cycle and its phases', 'Mitosis', 'Meiosis'], ex: ['Comparison between meiosis and mitosis', 'Key Points'] },
+    { t: 'Tissues, Organs and Organ Systems', topics: ['Plant tissues', 'Animal tissues', 'Organs and organ systems', 'Levels of organisation'], ex: ['Emergent properties', 'Role of organ systems in homeostasis', 'Key Points'] },
+    { t: 'Biomolecules', topics: ['Carbohydrates', 'Proteins', 'Lipids', 'Nucleic acids (DNA and RNA)'], ex: ['Key Points'] },
+    { t: 'Enzymes', topics: ['What enzymes are and how they work', 'Mechanism of enzyme action', 'Factors affecting enzyme activity', 'Enzyme inhibition'], ex: ['Key Points'] },
+    { t: 'Bioenergetics', nw: true, topics: ['ATP — the energy currency of the cell', 'Photosynthesis', 'Cellular respiration'], ex: ['Use of respiratory energy in the body', 'Key Points'] },
+    { t: 'Plant Physiology', nw: true, topics: ['Nutrition in plants', 'Transport in plants: water, salts and food', 'Transpiration', 'Gaseous exchange in plants', 'Osmotic adjustment in plants'], ex: ['Roles of nitrogen and magnesium', 'Key Points'] },
+    { t: 'Reproduction in Plants', nw: true, topics: ['Asexual reproduction in plants', 'Artificial propagation', 'Sexual reproduction: flower and fertilisation'], ex: ['Key Points'] },
+    { t: 'Biostatistics', nw: true, rm: true, topics: ['Mean, median and mode', 'Bar charts and presenting biological data'] },
+  ],
+  chemistry: [
+    { t: 'States of Matter and Phase Changes', topics: ['Matter and its classification', 'Changes of state: melting, boiling and sublimation', 'Solubility of solids in liquids'], ex: ['1.2 States of matter', '1.4 Allotropic forms of substances', '1.8 Effect of temperature on the solubility of solutes'] },
+    { t: 'Atomic Structure', topics: ['Atomic models: Dalton to Bohr', 'Sub-atomic particles', 'Electronic configuration'], ex: ['Isotopes and their masses (incl. radioactive isotopes and their applications)'] },
+    { t: 'Chemical Bonding', topics: ['Ionic (electrovalent) bonding', 'Covalent bonding', 'Metallic bonding', 'Intermolecular forces'], ex: ['Comparing ionic and covalent compound properties', 'Nature of bonding and properties'] },
+    { t: 'Stoichiometry', topics: ['Mole concept and Avogadro’s number', 'Molar mass and relative formula mass', 'Empirical and molecular formulas', 'Balancing chemical equations'] },
+    { t: 'Energetics', topics: ['Exothermic and endothermic reactions', 'Enthalpy changes', 'Bond energies and energy profiles'], ex: ['Exothermic and endothermic reactions — last part (pp. 71–74)'] },
+    { t: 'Equilibria', nw: true, topics: ['Reversible reactions', 'Chemical equilibrium and the equilibrium constant', 'Dynamic equilibrium in everyday systems'], ex: ['Changing the physical conditions of a chemical reaction'] },
+    { t: 'Acid Base Chemistry', topics: ['Acids and bases: definitions', 'pH scale and indicators', 'Neutralisation and salts'], ex: ['Acid rain and its effects'] },
+    { t: 'Periodic Table and Periodicity', topics: ['The periodic table and its development', 'Periodicity: atomic size and ionisation energy', 'Trends across periods and groups'], ex: ['Metallic character and reactivity'] },
+    { t: 'Group Properties and Elements', topics: ['Group I and Group II elements', 'Group VII: the halogens', 'Transition elements'], ex: ['Physical properties of metals and non-metals'] },
+    { t: 'Environmental Chemistry', nw: true, topics: ['Composition of the atmosphere', 'Pollution of air, water and soil', 'Effects of pollutants on health'], ex: ['Global warming (greenhouse effect)', 'Strategies to reduce environmental issues'] },
+    { t: 'Hydrocarbons', nw: true, topics: ['Alkanes: structure and naming', 'Alkenes and alkynes', 'Isomerism in hydrocarbons', 'Petroleum and fuels'], ex: ['Important reactions of hydrocarbons'] },
+    { t: 'Empirical Data Collection and Analysis', nw: true, rm: true, topics: ['Collecting experimental data', 'Analysing and presenting results', 'Graphs and data tables'] },
+    { t: 'Laboratory and Practical Skills', nw: true, rm: true, topics: ['Laboratory safety and apparatus', 'Measurement and experimental technique', 'Recording observations and conclusions'] },
+  ],
+  physics: [
+    { t: 'Physical Quantities and Measurements', topics: ['SI units: base and derived quantities', 'Length measuring instruments', 'Significant figures', 'Prefixes and unit conversion'], ex: ['Mass measuring instruments', 'Time measuring instruments', 'Errors in measurements', 'Uncertainty in measurement', 'Precision and accuracy'] },
+    { t: 'Kinematics', topics: ['Displacement, speed and velocity', 'Acceleration', 'Equations of motion', 'Distance–time and speed–time graphs'], ex: ['Types of motion', 'Gradient of a distance–time graph', 'Gradient of a speed–time graph'] },
+    { t: 'Dynamics', topics: ['Newton’s laws of motion', 'Momentum and impulse', 'Friction and its effects'], ex: ['Fundamental forces', 'Forces in a free-body diagram', 'Limitations of Newton’s laws of motion', 'Mechanical and electronic balances'] },
+    { t: 'Turning Effects of Force', topics: ['Torque (moment of force)', 'Conditions for equilibrium', 'Stability and balance'], ex: ['Centre of gravity and centre of mass', 'Improvement of stability', 'Applications of stability in real life', 'Rotational vs translational motion'] },
+    { t: 'Work, Energy and Power', topics: ['Work and its units', 'Kinetic and potential energy', 'Conservation of energy', 'Power'], ex: ['Sources of energy', 'Advantages and disadvantages of energy production methods'] },
+    { t: 'Mechanical Properties of Matter', topics: ['Density and relative density', 'Pressure in liquids and gases', 'Stress, strain and Hooke’s law', 'Elasticity'], ex: ['Applications of Hooke’s law', 'Measurement of atmospheric pressure', 'Measurement of pressure by manometer'] },
+    { t: 'Thermal Properties of Matter', topics: ['Temperature and thermometers', 'Thermal expansion of solids, liquids and gases', 'Specific heat capacity'], ex: ['Kinetic molecular theory of matter', 'Sensitivity, range and linearity of thermometers', 'Structure of a liquid-in-glass thermometer'] },
+    { t: 'Magnetism', nw: true, topics: ['Magnetic poles: attraction and repulsion', 'Magnetic field patterns', 'Magnetic and non-magnetic materials', 'Earth’s magnetism'], ex: ['Applications of permanent magnets', 'Magnetic relay', 'Telephone receiver', 'Domain theory of magnetism', 'Alignment of domains', 'Magnets in recording technology', 'Soft iron as a magnetic shield'] },
+    { t: 'Nature of Science', nw: true, topics: ['Nature and aims of science', 'Scientific inquiry and the scientific method', 'Science, technology and society'], ex: ['Interdisciplinary research', 'Scientific base of technology and engineering'] },
+  ],
+  mathematics: [
+    { t: 'Real Numbers', topics: ['Number systems and sets of numbers', 'Rational and irrational numbers', 'Surds and radicals', 'Number line and ordering'], ex: ['Introduction to real numbers', 'Applications of real numbers: temperature conversion', 'Applications: profit and loss'] },
+    { t: 'Logarithms', topics: ['Definition of logarithm', 'Common logarithms and log tables', 'Laws of logarithms'], ex: ['Laws of logarithms (Examples 12–15, Exercise 2.4)'] },
+    { t: 'Sets and Functions', topics: ['Sets and set operations', 'Relations and ordered pairs', 'Functions, domain and range', 'Types of functions and their graphs'], ex: ['Binary relations (Examples 7–8)', 'Relation as table, ordered pair and graphs', 'Notation of function', 'Linear and quadratic functions (Examples 10–11)', 'Exercise 3.3'] },
+    { t: 'Factorization and Algebraic Manipulation', topics: ['Factorization methods', 'Algebraic manipulation and identities', 'HCF and LCM of algebraic expressions', 'Square root of algebraic expressions'], ex: ['Square root of an algebraic expression (Examples 26–27)', 'Real-world problems of factorization (Examples 28–30)'] },
+    { t: 'Linear Equations and Inequalities', topics: ['Linear equations in one and two variables', 'Linear inequalities', 'Solution sets and graphs'], ex: ['Feasible solutions (maximum/minimum values)'] },
+    { t: 'Trigonometry', topics: ['Trigonometric ratios', 'Ratios of standard angles', 'Trigonometric identities and problem solving', 'Heights and distances'], ex: ['Angle of elevation and depression (Examples 19–20)'] },
+    { t: 'Coordinate Geometry', topics: ['Coordinate plane and plotting points', 'Distance and midpoint formulas', 'Gradient and equations of lines'], ex: ['Applications of coordinate geometry in real life (Examples 14–20)'] },
+    { t: 'Logic', nw: true, rm: true, topics: ['Statements and truth values', 'Connectives and truth tables', 'Logical equivalence'] },
+    { t: 'Similar Figures', topics: ['Ratio and proportion in geometry', 'Similar figures and triangles', 'Area and volume ratios'], ex: ['Geometrical properties of polygons and their applications'] },
+    { t: 'Graphs of Functions', nw: true, topics: ['Plotting graphs of functions', 'Linear and quadratic graphs', 'Cubic and reciprocal graphs', 'Interpreting graphs'], ex: ['Exponential growth/decay graphs (Example 12)', 'Gradients of curves by drawing tangents', 'Applications of graphs in real life'] },
+    { t: 'Loci and Construction', nw: true, topics: ['Loci and locus theorems', 'Construction of perpendicular and angle bisectors', 'Construction of triangles'], ex: ['Intersection of loci (Examples 10–12)', 'Real-life applications of loci'] },
+    { t: 'Information Handling', nw: true, topics: ['Data collection and presentation', 'Frequency distributions and tables', 'Mean, median and mode', 'Graphs: bar, pie and histograms'], ex: ['Weighted mean (Examples 19–20)'] },
+    { t: 'Probability', nw: true, topics: ['Trial, outcome and event', 'Probability of an event', 'Addition and multiplication rules'], ex: ['Expected frequency', 'Real-life applications of expected frequency'] },
+  ],
+  'computer-science': [
+    { t: 'Introduction to Computational Systems', topics: ['Computer systems and their components', 'Data and information', 'How computers represent data'], ex: ['Number systems and conversions', 'Data representation in computer systems', 'Binary arithmetic operations'] },
+    { t: 'System Design and Troubleshooting', rm: true, topics: ['Designing a computer system', 'Troubleshooting hardware and software', 'System maintenance'] },
+    { t: 'Introduction to Computer Networks', topics: ['What networks are and why we use them', 'Network types and topologies', 'The internet and communication basics'] },
+    { t: 'Computational Thinking', topics: ['What is computational thinking?', 'Decomposition, pattern recognition and abstraction', 'Algorithms: pseudocode and flowcharts'], ex: ['Introduction to LARP', 'Error identification and debugging'] },
+    { t: 'Web Development with HTML, CSS and JavaScript', nw: true, topics: ['How the web works', 'Structuring pages with HTML', 'Forms, links and media in HTML', 'Publishing a web page'], ex: ['Styling with CSS', 'Introduction to JavaScript'] },
+    { t: 'Data Science and Data Gathering', nw: true, topics: ['What is data science?', 'Gathering data responsibly', 'Organising and presenting data'] },
+    { t: 'Emerging Technologies in Computer Science', nw: true, topics: ['Artificial intelligence basics', 'Cloud computing', 'IoT, robotics and emerging trends'] },
+    { t: 'Ethical, Social and Legal Concerns in Computer Usage', topics: ['Digital ethics and citizenship', 'Safety, privacy and security online', 'Responsible computer usage'], ex: ['Intellectual property rights'] },
+    { t: 'Entrepreneurship in the Digital Age', nw: true, topics: ['What is entrepreneurship?', 'Digital business ideas', 'Skills for the digital economy'] },
+  ],
+};
+
 export const SESSIONS = ['2026-27', '2025-26'] as const;
 export type SyllabusSession = (typeof SESSIONS)[number];
 
@@ -253,18 +329,62 @@ export function buildTextbooks(boardId = 'punjab', session: SyllabusSession = '2
         classLevel: cls,
         subjectId: s.id,
         title: `${s.name} — Class ${cls}`,
-        edition: session === '2026-27' ? '2026–27 PECTAA New Syllabus — Punjab Textbook Board' : '2025–26 Punjab Textbook Board',
+        edition: session === '2026-27'
+          ? cls === 9
+            ? '2026–27 PECTAA New Syllabus — PCTB textbook · BISE 2027 smart syllabus (Notif. 1238)'
+            : '2026–27 PECTAA New Syllabus — Punjab Textbook Board'
+          : '2025–26 Punjab Textbook Board',
         publisher: 'Punjab Textbook Board',
       });
   return out;
 }
 
+const mkTopics = (tbId: string, chNum: number, title: string, topics: string[], i: number): Topic[] =>
+  topics.map((t, j) => ({
+    id: `${tbId}-ch${chNum}-t${j + 1}`,
+    title: t,
+    minutes: 25 + ((i * 3 + j * 7) % 20),
+    outcomes: [
+      `Define and explain “${t.toLowerCase()}” in the context of ${title.toLowerCase()}.`,
+      `Apply the concept of ${t.toLowerCase()} to board-style questions.`,
+      `Identify common misconceptions about ${t.toLowerCase()}.`,
+    ],
+  }));
+
 export function buildChapters(textbooks: Textbook[]): Chapter[] {
   const out: Chapter[] = [];
   for (const tb of textbooks) {
+    const is26 = tb.session === '2026-27';
+    // Class 9: real PCTB book structure (both sessions — books effective 2025–26);
+    // PECTAA 2026–27 smart-syllabus exclusions/removals flagged only for 2026–27.
+    const real9 = tb.classLevel === 9 ? C9[tb.subjectId] : undefined;
+    if (real9) {
+      real9.forEach((r, i) => {
+        out.push({
+          id: `${tb.id}-ch${i + 1}`,
+          textbookId: tb.id,
+          number: i + 1,
+          title: r.t,
+          published: true,
+          isNew: is26 && !!r.nw,
+          removedFromExam: is26 && !!r.rm,
+          excludedTopics: is26 && !r.rm && r.ex?.length ? [...r.ex] : undefined,
+          revisedNote: is26
+            ? r.rm
+              ? 'Removed entirely from the BISE 2027 scope by the PECTAA 2026–27 smart syllabus (Notification PECTAA/C&C Unit/2026/1238, 6 Nov 2026). The chapter remains in the PCTB textbook — read it for understanding; it will not be asked in the 2027 board paper.'
+              : r.ex?.length
+                ? '2026–27 smart syllabus (PECTAA Notification 1238, 6 Nov 2026): the excluded topics listed for this chapter — and specific exercise questions — will not be asked in BISE 2027. Everything else in the chapter remains examinable.'
+                : '2026–27 (PECTAA smart syllabus, Notification 1238): no section of this chapter is excluded, though specific exercise questions are. Everything in this chapter remains examinable.'
+            : undefined,
+          topics: mkTopics(tb.id, i + 1, r.t, r.topics, i),
+        });
+      });
+      continue;
+    }
     const raw = C[`${tb.classLevel}-${tb.subjectId}`] ?? [];
+    // Statistics in Class 9 is not a separate BISE paper in Punjab — label honestly as a foundation bridge.
+    const statsBridge = tb.classLevel === 9 && tb.subjectId === 'statistics' && is26;
     raw.forEach(([title, topics], i) => {
-      const isNewSession = tb.session === '2026-27';
       const flag = (i + tb.classLevel) % 5 === 0;
       const revised = (i + tb.classLevel) % 3 === 0;
       out.push({
@@ -273,20 +393,13 @@ export function buildChapters(textbooks: Textbook[]): Chapter[] {
         number: i + 1,
         title,
         published: true,
-        isNew: isNewSession && flag,
-        revisedNote: isNewSession && revised
-          ? 'Revised for 2026–27 (PECTAA): SLOs rewritten toward conceptual understanding, application and competency-based assessment; rote-heavy content reduced. Seed alignment — administrators: replace with the official scheme of studies via Admin → Curriculum import.'
-          : undefined,
-        topics: topics.map((t, j) => ({
-          id: `${tb.id}-ch${i + 1}-t${j + 1}`,
-          title: t,
-          minutes: 25 + ((i * 3 + j * 7) % 20),
-          outcomes: [
-            `Define and explain “${t.toLowerCase()}” in the context of ${title.toLowerCase()}.`,
-            `Apply the concept of ${t.toLowerCase()} to board-style questions.`,
-            `Identify common misconceptions about ${t.toLowerCase()}.`,
-          ],
-        })),
+        isNew: is26 && !statsBridge && flag,
+        revisedNote: statsBridge
+          ? 'Foundation module: Statistics is not a separate Class 9 BISE paper in Punjab (it begins in Class 11). This bridge content supports Mathematics Ch. 12 (Information Handling) and data skills across Class 9 science subjects.'
+          : is26 && revised
+            ? 'Revised for 2026–27 (PECTAA): SLOs rewritten toward conceptual understanding, application and competency-based assessment; rote-heavy content reduced. Seed alignment — administrators: replace with the official scheme of studies via Admin → Curriculum import.'
+            : undefined,
+        topics: mkTopics(tb.id, i + 1, title, topics, i),
       });
     });
   }
@@ -296,21 +409,21 @@ export function buildChapters(textbooks: Textbook[]): Chapter[] {
 /* Key definitions — the tutor's grounded knowledge base (RAG source, PRD §8). */
 export const DEFINITIONS: Definition[] = [
   { term: 'Newton’s second law', urdu: 'نیوٹن کا دوسرا قانون', subjectId: 'physics', chapterTitle: 'Dynamics', definition: 'The acceleration of an object is directly proportional to the net force acting on it and inversely proportional to its mass. Formula: F = ma, where F is net force (newton), m is mass (kg) and a is acceleration (m/s²).', example: 'A 2 kg trolley pushed with 10 N accelerates at a = F/m = 5 m/s².' },
-  { term: 'Momentum', urdu: 'مومنٹم', subjectId: 'physics', chapterTitle: 'Force and Momentum', definition: 'Momentum is the product of mass and velocity of a body: p = mv. Its unit is kg·m/s. Total momentum is conserved in collisions when no external force acts.', example: 'A 1.5 kg ball moving at 4 m/s has momentum 6 kg·m/s.' },
-  { term: 'Work', urdu: 'کام', subjectId: 'physics', chapterTitle: 'Work and Energy', definition: 'Work is done when a force causes displacement along its direction: W = F × d × cosθ. Unit is the joule (J).', example: 'Lifting a 10 N load by 2 m does 20 J of work.' },
+  { term: 'Momentum', urdu: 'مومنٹم', subjectId: 'physics', chapterTitle: 'Dynamics', definition: 'Momentum is the product of mass and velocity of a body: p = mv. Its unit is kg·m/s. Total momentum is conserved in collisions when no external force acts.', example: 'A 1.5 kg ball moving at 4 m/s has momentum 6 kg·m/s.' },
+  { term: 'Work', urdu: 'کام', subjectId: 'physics', chapterTitle: 'Work, Energy and Power', definition: 'Work is done when a force causes displacement along its direction: W = F × d × cosθ. Unit is the joule (J).', example: 'Lifting a 10 N load by 2 m does 20 J of work.' },
   { term: 'Ohm’s law', urdu: 'اوم کا قانون', subjectId: 'physics', chapterTitle: 'Current Electricity', definition: 'For a conductor at constant temperature, the current through it is directly proportional to the potential difference across it: V = IR. Resistance R is measured in ohms (Ω).' },
-  { term: 'Acceleration', urdu: 'اسراع', subjectId: 'physics', chapterTitle: 'Motion', definition: 'Acceleration is the rate of change of velocity: a = (v − u)/t. Unit is m/s².' },
-  { term: 'Kinetic energy', urdu: 'حرکی توانائی', subjectId: 'physics', chapterTitle: 'Work and Energy', definition: 'Energy possessed by a moving body: Ek = ½mv². Unit is the joule.', example: 'A 2 kg object at 3 m/s has Ek = ½×2×9 = 9 J.' },
-  { term: 'Pressure', urdu: 'دباؤ', subjectId: 'physics', chapterTitle: 'Properties of Matter', definition: 'Pressure is force per unit area: P = F/A. Its SI unit is the pascal (Pa). Liquids exert pressure that increases with depth.' },
+  { term: 'Acceleration', urdu: 'اسراع', subjectId: 'physics', chapterTitle: 'Kinematics', definition: 'Acceleration is the rate of change of velocity: a = (v − u)/t. Unit is m/s².' },
+  { term: 'Kinetic energy', urdu: 'حرکی توانائی', subjectId: 'physics', chapterTitle: 'Work, Energy and Power', definition: 'Energy possessed by a moving body: Ek = ½mv². Unit is the joule.', example: 'A 2 kg object at 3 m/s has Ek = ½×2×9 = 9 J.' },
+  { term: 'Pressure', urdu: 'دباؤ', subjectId: 'physics', chapterTitle: 'Mechanical Properties of Matter', definition: 'Pressure is force per unit area: P = F/A. Its SI unit is the pascal (Pa). Liquids exert pressure that increases with depth.' },
   { term: 'Mole', urdu: 'مول', subjectId: 'chemistry', chapterTitle: 'Basic Concepts', definition: 'One mole is the amount of substance containing 6.022×10²³ particles (Avogadro’s number). Molar mass in grams numerically equals relative formula mass.', example: '180 g of glucose (M = 180 g/mol) is exactly 1 mole.' },
   { term: 'Covalent bond', urdu: 'اشتراکی بندھن', subjectId: 'chemistry', chapterTitle: 'Chemical Bonding', definition: 'A bond formed by sharing a pair of electrons between two atoms. Examples: H₂, CH₄ and H₂O. Covalent compounds generally have low melting points and do not conduct electricity.' },
   { term: 'Ionic bond', urdu: 'آئنک بندھن', subjectId: 'chemistry', chapterTitle: 'Chemical Bonding', definition: 'A bond formed by complete transfer of electrons from a metal to a non-metal, producing oppositely charged ions. Ionic compounds have high melting points and conduct electricity when molten or dissolved.' },
   { term: 'Acid', urdu: 'تیزاب', subjectId: 'chemistry', chapterTitle: 'Acids, Bases and Salts', definition: 'An acid is a substance that produces H⁺ ions in aqueous solution (Arrhenius definition) or donates a proton (Brønsted–Lowry). Acids turn blue litmus red and have pH below 7.' },
   { term: 'Oxidation', urdu: 'آکسیڈیشن', subjectId: 'chemistry', chapterTitle: 'Electrochemistry', definition: 'Loss of electrons (increase in oxidation number). The reverse, gain of electrons, is reduction. Oxidation and reduction always occur together (redox).' },
   { term: 'Equilibrium constant (Kc)', urdu: 'توازنِ مستقل', subjectId: 'chemistry', chapterTitle: 'Chemical Equilibrium', definition: 'For aA + bB ⇌ cC + dD, Kc = [C]ᶜ[D]ᵈ / [A]ᵃ[B]ᵇ at a given temperature. Le Chatelier’s principle predicts how equilibrium shifts when conditions change.' },
-  { term: 'Cell', urdu: 'خلیہ', subjectId: 'biology', chapterTitle: 'Cells and Tissues', definition: 'The cell is the smallest structural and functional unit of life. All living organisms are made of one or more cells; the cell controls its activities through organelles such as the nucleus, mitochondria and ribosomes.' },
+  { term: 'Cell', urdu: 'خلیہ', subjectId: 'biology', chapterTitle: 'The Cell', definition: 'The cell is the smallest structural and functional unit of life. All living organisms are made of one or more cells; the cell controls its activities through organelles such as the nucleus, mitochondria and ribosomes.' },
   { term: 'Enzyme', urdu: 'انزائم', subjectId: 'biology', chapterTitle: 'Enzymes', definition: 'Enzymes are biological catalysts, mostly proteins, that speed up reactions by lowering activation energy. They are specific to their substrate and work best at an optimum temperature and pH.' },
-  { term: 'Photosynthesis', urdu: 'ضوائی ترکیب', subjectId: 'biology', chapterTitle: 'Biological Molecules', definition: 'The process by which green plants convert light energy, water and carbon dioxide into glucose and oxygen: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂. It takes place in chloroplasts.', example: 'The oxygen we breathe comes mainly from photosynthesis in plants and phytoplankton.' },
+  { term: 'Photosynthesis', urdu: 'ضوائی ترکیب', subjectId: 'biology', chapterTitle: 'Bioenergetics', definition: 'The process by which green plants convert light energy, water and carbon dioxide into glucose and oxygen: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂. It takes place in chloroplasts.', example: 'The oxygen we breathe comes mainly from photosynthesis in plants and phytoplankton.' },
   { term: 'Mitosis', urdu: 'مائٹوسس', subjectId: 'biology', chapterTitle: 'Cell Cycle', definition: 'Cell division producing two genetically identical daughter cells, used for growth and repair. Main stages: prophase, metaphase, anaphase and telophase.' },
   { term: 'DNA', urdu: 'ڈی این اے', subjectId: 'biology', chapterTitle: 'Genetics', definition: 'Deoxyribonucleic acid is the double-helix molecule carrying genetic instructions. Its sequence of bases (A, T, C, G) codes for proteins through transcription and translation.' },
   { term: 'Quadratic formula', urdu: 'دو درجے کا فارمولا', subjectId: 'mathematics', chapterTitle: 'Quadratic Equations', definition: 'For ax² + bx + c = 0 (a ≠ 0), the solutions are x = (−b ± √(b² − 4ac)) / 2a. The discriminant b² − 4ac tells us whether roots are real and distinct, equal, or complex.', example: 'x² − 5x + 6 = 0 → x = (5 ± √1)/2 → x = 3 or x = 2.' },

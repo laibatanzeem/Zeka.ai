@@ -166,7 +166,7 @@ export function AdminPage(ctx: AppCtx) {
               <b>Chapters — {subjectName(subject)}, Class {cls}</b>
               {chapters.map((ch) => (
                 <div key={ch.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, padding: '10px 0', borderBottom: '1px solid #EEF1FB', fontSize: 13.5 }}>
-                  <span><b>{ch.number}. {ch.title}</b><br /><span className="muted small">{ch.topics.length} topics · {db.questions.filter((q) => q.chapterId === ch.id).length} questions</span>{ch.isNew && <span className="chip chip-violet" style={{ marginLeft: 6 }}>New 2026–27</span>}{ch.revisedNote && !ch.isNew && <span className="chip chip-blue" style={{ marginLeft: 6 }}>Revised</span>}</span>
+                  <span><b>{ch.number}. {ch.title}</b><br /><span className="muted small">{ch.topics.length} topics · {db.questions.filter((q) => q.chapterId === ch.id).length} questions</span>{ch.removedFromExam ? <span className="chip" style={{ marginLeft: 6, background: '#FEE2E2', color: '#991B1B' }}>Not in BISE 2027</span> : ch.isNew ? <span className="chip chip-violet" style={{ marginLeft: 6 }}>New 2026–27</span> : ch.revisedNote && <span className="chip chip-blue" style={{ marginLeft: 6 }}>Revised</span>}</span>
                   <button className={`btn btn-sm ${ch.published ? 'chip-good' : 'chip-warn'}`} style={{ border: 0 }} onClick={() => ctx.update((d) => { const x = d.chapters.find((y) => y.id === ch.id)!; x.published = !x.published; }, ch.published ? 'Chapter unpublished.' : 'Chapter published.')}>{ch.published ? 'Published' : 'Draft'}</button>
                 </div>
               ))}

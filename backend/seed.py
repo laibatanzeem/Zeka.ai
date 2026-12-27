@@ -33,9 +33,9 @@ for uid_, name, email, role, cls, sec in demo:
 # Knowledge base (extend freely — content stays data, never code, PRD §18)
 defs = [
     ("Newton’s second law", "نیوٹن کا دوسرا قانون", "Acceleration is directly proportional to net force and inversely proportional to mass: F = ma.", "A 2 kg trolley pushed with 10 N accelerates at 5 m/s².", "physics", "Dynamics"),
-    ("Momentum", "مومنٹم", "Momentum is the product of mass and velocity: p = mv (kg·m/s).", None, "physics", "Force and Momentum"),
+    ("Momentum", "مومنٹم", "Momentum is the product of mass and velocity: p = mv (kg·m/s).", None, "physics", "Dynamics"),
     ("Covalent bond", "اشتراکی بندھن", "A bond formed by sharing a pair of electrons between two atoms, e.g. CH₄ and H₂O.", None, "chemistry", "Chemical Bonding"),
-    ("Cell", "خلیہ", "The smallest structural and functional unit of life.", None, "biology", "Cells and Tissues"),
+    ("Cell", "خلیہ", "The smallest structural and functional unit of life.", None, "biology", "The Cell"),
     ("Enzyme", "انزائم", "Biological catalysts, mostly proteins, that lower activation energy; optimum temperature and pH.", None, "biology", "Enzymes"),
     ("Quadratic formula", "دو درجے کا فارمولا", "x = (−b ± √(b² − 4ac)) / 2a for ax² + bx + c = 0.", None, "mathematics", "Quadratic Equations"),
     ("Algorithm", "الگورتھم", "A finite step-by-step sequence of instructions for solving a problem.", None, "computer-science", "Fundamentals of Programming"),
