@@ -84,13 +84,14 @@ export function loadDB(): DB {
           db.chapters = [...buildChapters(fresh26), ...db.chapters];
           saveDB(db);
         }
-        // Real PCTB structures (PECTAA 2026–27 prep): replace placeholder Class 9/10/11 chapters
+        // Real PCTB structures (PECTAA 2026–27 prep): replace placeholder Class 9/10/11/12 chapters
         // + their bank questions with the verified SNC book structures. Idempotent per class:
         // runs only while that class's Biology Ch. 1 still has the old placeholder title.
         const realClasses: [number, string, string, SubjectId[]][] = [
           [9, 'The Science of Biology', '2026–27 PECTAA New Syllabus — PCTB textbook · BISE 2027 smart syllabus (Notif. 1238)', ['biology', 'mathematics', 'physics', 'chemistry', 'computer-science']],
           [10, 'Human Digestive System', '2026–27 PECTAA New Syllabus — PCTB textbook · BISE 2027 smart syllabus (Notif. 1266)', ['biology', 'mathematics', 'physics', 'chemistry', 'computer-science']],
           [11, 'Biodiversity and Classification', '2026–27 PECTAA New Syllabus — PCTB textbook · BISE 2027 smart syllabus (Notif. 1239)', ['biology', 'mathematics', 'physics', 'chemistry', 'computer-science', 'statistics']],
+          [12, 'Thermoregulation and Osmoregulation', '2026–27 PECTAA New Syllabus — PCTB textbook · BISE 2027 smart syllabus (Notif. 1258)', ['biology', 'mathematics', 'physics', 'chemistry', 'computer-science', 'statistics']],
         ];
         for (const [cls, marker, edition26, realSubs] of realClasses) {
           const ctbs = (db.textbooks ?? []).filter((t) => t.boardId === 'punjab' && t.classLevel === cls && realSubs.includes(t.subjectId));

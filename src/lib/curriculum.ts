@@ -482,7 +482,96 @@ const C11: Partial<Record<SubjectId, Raw27[]>> = {
   ],
 };
 
-const REAL: Partial<Record<number, Partial<Record<SubjectId, Raw27[]>>>> = { 9: C9, 10: C10, 11: C11 };
+/* ---- Class 12 — real PCTB/PECTAA textbooks (Revised National Curriculum 2023) ----
+   Chapter titles verified Dec 2026 against book listings (ilmkidunya) and PrepSure's
+   reproduction of PECTAA Notification PECTAA/C&C Unit/2026/1258 (14 Nov 2026) for BISE 2027
+   exclusions. Printed chapter numbering continues from Class 11 (Biology 13-25, Chemistry
+   17-33, Physics 13-21); Zekâ numbers them 1..n within the book. Statistics Class 12 has no
+   notified deletions (full book examinable). Same session semantics as Classes 9-11.
+   See docs/CLASS12-PUNJAB-2026-27.md. */
+const C12: Partial<Record<SubjectId, Raw27[]>> = {
+  biology: [
+    { t: 'Thermoregulation and Osmoregulation', topics: ['Homeostasis and feedback mechanisms', 'Thermoregulation in mammals', 'Osmoregulation in aquatic animals'], ex: ['Basic mechanism of homeostasis (13.1.1)', 'Nature of excretory products in relation to habitat (13.2.3)', 'Inquisitive questions (complete section)'] },
+    { t: 'Human Urinary System', topics: ['Kidney structure and the nephron', 'Urine formation: filtration, reabsorption and secretion', 'Regulation of kidney function'], ex: ['Disorders of the urinary tract (14.3)', 'Inquisitive questions (complete section)'] },
+    { t: 'Human Nervous System', topics: ['Neurons and nerve impulse conduction', 'Brain and spinal cord structure', 'The autonomic nervous system'], ex: ['Table: twelve pairs of cranial nerves and their functions', 'Table: effects of the autonomic nervous system on body parts', 'Receptors in the human body (15.6)', 'Effects of drugs on nervous coordination (15.7)', 'Disorders of the nervous system (15.8)', 'Diagnostic tests for nervous disorders (15.9)', 'Inquisitive questions (complete section)'] },
+    { t: 'Human Endocrine System', topics: ['Pituitary and thyroid hormones', 'Adrenal and pancreatic hormones', 'Hormonal coordination overview'], ex: ['Chemical nature of hormones (16.1.1)', 'Artificially synthesized steroids (box)', 'Other endocrine glands and tissues (16.2.8)', 'Feedback mechanism in the endocrine system (16.3)', 'Inquisitive questions (complete section)'] },
+    { t: 'Human Reproductive System', topics: ['Male and female reproductive systems', 'Gametogenesis', 'Fertilisation and early development'], ex: ['Inquisitive questions (complete section)'] },
+    { t: 'Inheritance', topics: ['Mendel’s laws and crosses', 'Linkage and recombination', 'Sex-linked inheritance'], ex: ['Limitations to the law of independent assortment (18.2.1)', 'Inheritance and mathematical probabilities (18.2.2)', 'Polygenic inheritance and epistasis (18.5)', 'Sex-limited and sex-influenced traits (18.8.3)', 'Inquisitive questions (complete section)'] },
+    { t: 'Chromosomes and DNA', topics: ['DNA replication', 'Transcription and translation', 'Mutations and gene regulation basics'], ex: ['Difference between DNA replication in prokaryotes and eukaryotes', 'Stability and variability in DNA', 'Regulating gene expression (19.7)', 'Minor mutations in humans (box)', 'Possible ways to treat genetic diseases (box)', 'Inquisitive questions (complete section)'] },
+    { t: 'Biotechnology', topics: ['Recombinant DNA technology', 'PCR and cloning basics', 'Applications in medicine and agriculture'], ex: ['Genetically modified organisms (20.4)', 'Inquisitive questions (complete section)'] },
+    { t: 'Immunity', topics: ['Innate and adaptive immunity', 'Antibodies and antigens', 'Vaccination and immune memory'], ex: ['Cell-mediated and antibody-mediated immunity (21.3.2)', 'Inquisitive questions (complete section)'] },
+    { t: 'Biostatistics', rm: true, topics: ['Data handling in biology', 'Graphs and frequency distributions', 'Basic statistical tests'] },
+    { t: 'Pharmacology', nw: true, topics: ['How drugs act on the body', 'Drug development basics', 'Antibiotics and vaccines overview'], ex: ['Monoclonal antibodies (23.4)', 'Inquisitive questions (complete section)'] },
+    { t: 'Evolution', topics: ['Mechanisms of evolution', 'Speciation', 'Human evolution'], ex: ['Evidences of evolution (24.3)', 'Inquisitive questions (complete section)'] },
+    { t: 'Ecology', topics: ['Ecosystem structure and energy flow', 'Population ecology basics', 'Biogeochemical cycles'], ex: ['Levels of ecological organization (25.1)', 'Characteristics of population (25.4)', 'Important ecosystems of Pakistan (25.6)', 'Inquisitive questions (complete section)'] },
+  ],
+  chemistry: [
+    { t: 'Group 2 Elements', topics: ['Reactivity trends in Group 2', 'Oxides and hydroxides of Group 2 elements', 'Diagonal relationships basics'], ex: ['Solubility of Group 2 sulphates and hydroxides (17.5)', 'Complex ion formation (17.6)', 'Uses of Group 2 compounds (17.8)'] },
+    { t: 'Transition Metals', topics: ['Properties of transition metals', 'Transition metal compounds and colours', 'Catalytic properties of transition metals'], ex: ['Stereoisomerism in transition metal complexes (18.9)', 'Redox reactions of transition metals (18.10)'] },
+    { t: 'Basics of Organic Chemistry', topics: ['Organic bonding and functional groups', 'Types of reactions in organic chemistry', 'Inductive and resonance effects basics'], ex: ['Mechanisms of chemical reactions (19.8)', 'Isomerism (19.9)', 'Stereochemistry in drug development (19.10)'] },
+    { t: 'Aromatic Hydrocarbons', topics: ['Benzene structure and aromaticity', 'Electrophilic substitution basics', 'Uses of aromatic hydrocarbons'], ex: ['Comparison of the reactivity of benzene with alkanes and alkenes (20.3)', 'Other reactions of benzene (20.6)'] },
+    { t: 'Halogenoalkanes', topics: ['Nucleophilic substitution reactions', 'Elimination reactions basics', 'Halogenoalkanes overview'], ex: ['Examples of reactions of halogenoalkanes (21.4)', 'Halogenoarenes (21.5)'] },
+    { t: 'Hydroxy Compounds', topics: ['Alcohols: preparation and reactions', 'Phenols: preparation and properties', 'Ethers basics'], ex: ['Acidity of alcohols and phenols (22.2)', 'Reactions of the aromatic ring in phenols (22.6.2)'] },
+    { t: 'Carbonyl Compounds and Carboxylic Acids', topics: ['Aldehydes and ketones: reactions', 'Carboxylic acids: properties and reactions', 'Acid derivatives basics'], ex: ['Oxidation of aldehydes and ketones (23.3)', 'Acyl chlorides (23.8)', 'Hydrolysis of acyl, alkyl and aryl chlorides (23.9)'] },
+    { t: 'Organic Nitrogen Compounds', topics: ['Amines: classification and preparation basics', 'Diazonium salts and coupling', 'Nitro compounds basics'], ex: ['Distinction between primary and secondary amines (24.3.2)', 'Reactions of phenyl amines (24.3.3)', 'Alkanenitriles (24.4)', 'Amides (24.5)'] },
+    { t: 'Organic Synthesis', topics: ['Multi-step synthesis planning', 'Synthesis of everyday organic compounds', 'Green chemistry in synthesis basics'], ex: ['Retrosynthesis and synthesis of some compounds (25.2)', 'Synthesis of pharmaceutical products (25.3)', 'Use of artificial intelligence in drug design (25.4)'] },
+    { t: 'Polymers', topics: ['Addition and condensation polymerization', 'Thermoplastics and thermosets', 'Polymers in daily life'], ex: ['Nylon (26.2)', 'Identifying polymer type, repeat unit and monomers (26.3)', 'Challenge of non-degradable polymers (26.5)', 'Polymers in artificial organs (26.6)'] },
+    { t: 'Biochemistry', topics: ['Carbohydrates: structure and tests', 'Proteins and amino acids', 'Lipids basics'], ex: ['Nutritional importance of carbohydrates (27.1.1)', 'Biological functions of proteins (27.2.2)', 'Enzymes as biocatalysts (27.3)', 'Nutritional and biological importance of lipids (27.4.4)', 'Nucleic acids (27.5)', 'Minerals (27.6)'] },
+    { t: 'Chromatography', topics: ['Principles of separation techniques', 'Paper and column chromatography', 'Thin-layer chromatography'], ex: ['Gas chromatography (28.4)'] },
+    { t: 'Spectroscopy-1', nw: true, topics: ['The electromagnetic spectrum and spectroscopy', 'Infrared spectroscopy basics', 'Interpreting simple spectra'], ex: ['Index of hydrogen deficiency (29.1)', 'Atomic spectrum (29.2)', 'Mass spectrometry (29.6)'] },
+    { t: 'Spectroscopy-2 NMR', nw: true, topics: ['1H NMR spectroscopy', 'Chemical shift and splitting basics', 'Interpreting NMR data'], ex: ['13C NMR spectroscopy (30.7)'] },
+    { t: 'Materials and Energy', nw: true, topics: ['Classification of materials', 'Nanomaterials basics', 'Energy from chemical resources'], ex: ['Toxicity and recycling in material science (31.2)', 'Energy density and specific energy (31.7)', 'Solar energy and photovoltaic cells (31.8)'] },
+    { t: 'Medicine, Agriculture and Industry', nw: true, topics: ['Chemistry of medicines basics', 'Fertilizers and crop protection', 'Industrial chemistry basics'], ex: ['Therapeutic index and therapeutic windows (32.1)', 'Opiates and opioid receptors (32.3.2)', 'Challenges in treating viral infections (32.4)', 'Effect of climate change on crops (32.8)', 'Genetic engineering (32.9)', 'Applications of industrial chemistry (32.13)', 'Safety measures and precautions (32.14)'] },
+    { t: 'Water', topics: ['Hardness of water and softening', 'Water purification methods', 'Water quality testing basics'], ex: ['Water pollution due to human activities (33.4)', 'Effect of water pollution on the environment (33.5)', 'Protection and conservation of water resources (33.7)', 'Rules and regulations regarding water pollution and conservation (33.8)'] },
+  ],
+  physics: [
+    { t: 'Thermal Physics', topics: ['Temperature scales and thermal expansion', 'Heat transfer and specific heat basics', 'Calorimetry basics'], ex: ['Stellar evolution (13.6)'] },
+    { t: 'Simple Harmonic Motion', topics: ['SHM equations and characteristics', 'Energy in simple harmonic motion', 'Forced oscillations and resonance basics'], ex: ['SHM and uniform circular motion (14.4)', 'Graphical representation of SHM (14.6)', 'Sharpness of resonance (14.11)'] },
+    { t: 'Physical Optics', topics: ['Interference: Young’s double-slit experiment', 'Diffraction and polarization basics', 'Optical instruments overview'], ex: ['Interference of microwaves (15.4)', 'Newton’s rings (15.7)', 'Diffraction grating (15.8)'] },
+    { t: 'Electrostatics', topics: ['Electric field and Gauss’s law basics', 'Capacitors and capacitance', 'Dielectrics basics'], ex: ['Combined capacitance of capacitors (16.6)', 'Exponential decay of a discharging capacitor through a resistor (16.9)'] },
+    { t: 'Alternating Current', topics: ['AC fundamentals and phasors', 'Series RLC circuits and resonance', 'Power in AC circuits'], ex: ['AC through an RC-series circuit (17.10)', 'AC through an RL-series circuit (17.11)', 'Rectification (17.12)'] },
+    { t: 'Quantum Physics', nw: true, topics: ['The photoelectric effect', 'The Bohr model of the atom', 'Matter waves basics'], ex: ['Wave–particle duality (18.5)', 'Electron microscope (18.6)', 'Atomic spectra (18.7)'] },
+    { t: 'Nuclear and Particle Physics', topics: ['Nuclear structure and binding energy', 'Radioactive decay and half-life', 'Particle physics basics'], ex: ['Nuclear reactor (19.3)', 'Radioactive tracers (19.6)', 'Annihilation reactions (19.7)'] },
+    { t: 'Medical Physics', nw: true, topics: ['X-rays in medicine', 'Ultrasound and imaging basics', 'Radiation safety in medicine'], ex: ['Computed tomography (CT) scanning (20.4)', 'Positron emission tomography (PET) scanning (20.5)'] },
+    { t: 'Space and Environment', topics: ['Stars and the stellar life cycle overview', 'The solar system and satellites', 'Environment and space exploration'], ex: ['Emission and absorption spectra from different stars (21.6)', 'Cosmic redshift: evidence for an expanding universe (21.7)', 'Ocean currents and wind patterns (21.10)', 'Satellite remote sensing (21.15)'] },
+  ],
+  mathematics: [
+    { t: 'Graphical Representation of Functions', nw: true, topics: ['Exponential functions', 'Logarithmic functions and their graphs', 'Inverse functions basics'], ex: ['Strictly increasing/decreasing exponential functions (1.4)', 'Horizontal asymptote of the exponential function', 'Graphs of hyperbolic functions (1.5.2)', 'Graphical behaviour of logarithmic functions (1.6.1)', 'Solving exponential and logarithmic equations — Example 20', 'Real-life applications of exponential and logarithmic functions (1.11)'] },
+    { t: 'Further Differentiation', topics: ['Implicit differentiation', 'Parametric differentiation', 'Higher-order derivatives'], ex: ['Exercise 2.3: Q2, Q6', 'Exercise 2.4 (selected parts)', 'Exercise 2.5 (selected parts)', 'Exercise 2.6 (selected parts)', 'Exercise 2.7: Q1, 4, 5, 7'] },
+    { t: 'Integration', topics: ['Indefinite integration methods', 'Integration by substitution', 'Area under curves basics'], ex: ['Examples 11–12', 'Integration by parts — Examples 35, 38, 39', 'Definite integral and its properties — Examples 49–56', 'Selected exercise questions (Ex 3.1–3.7)'] },
+    { t: 'Differential Equations', topics: ['First-order differential equations', 'Separation of variables', 'Solving simple differential equations'], ex: ['Real-life applications of first-order differential equations (4.5)', 'Exercise 4.1 (selected questions) and Exercise 4.3, Q5–10'] },
+    { t: 'Analytical Geometry', topics: ['Coordinate geometry revision', 'Equations of straight lines', 'Distance and midpoint formulas'], ex: ['Exercise 5.1 (selected questions)', 'Exercise 5.2: Q6, 7, 9', 'Exercise 5.3: Q11, 12'] },
+    { t: 'Conics', topics: ['The circle: equation and properties', 'Parabola, ellipse and hyperbola basics', 'Tangent and normal to a conic overview'], ex: ['Examples 8–9 (the circle)', 'Example 14 (tangent and normal to a conic)', 'Selected exercise questions (Ex 6.1–6.6)'] },
+    { t: 'Kinematics', topics: ['Displacement, velocity and acceleration', 'Equations of motion using calculus', 'Motion under gravity basics'], ex: ['Exercise 7, Q1–5'] },
+    { t: 'Numerical Solutions of Nonlinear Equations', nw: true, topics: ['The bisection method', 'The Newton–Raphson method', 'Fixed-point iteration basics'], ex: ['Exercise 8.2 (selected parts)', 'Exercise 8.3: Q1, 2, 7, 8', 'Exercise 8.4 (complete)'] },
+    { t: 'Inverse Trigonometric Functions and Their Graphs', topics: ['Inverse trig functions and their domains', 'Properties of inverse trigonometric functions', 'Solving inverse trig equations'], ex: ['Graphs of inverse trigonometric functions (9.1, Figures 9.1–9.15)', 'Exercise 9.2 (selected questions)'] },
+    { t: 'Solution of Trigonometric Equations', topics: ['Solving basic trigonometric equations', 'General solutions', 'Trig equations using identities'], ex: ['Exercise 10.1: Q14, 19–24', 'Exercise 10.2, Q1–5'] },
+    { t: 'Vector Valued Functions and Their Derivatives', nw: true, topics: ['Vector-valued functions', 'Derivatives of vector functions', 'Motion in space basics'], ex: ['Exercise 11.3 (complete)'] },
+  ],
+  'computer-science': [
+    { t: 'Computer Networks', topics: ['Network types and topologies', 'OSI and TCP/IP models basics', 'Network devices and protocols'], ex: ['Home network setup, Wi-Fi security and router configuration', 'Network diagnostic tools and commands', 'Network load balancing', 'Usability and security trade-offs'] },
+    { t: 'Computational Thinking and Algorithms', topics: ['Computational thinking skills', 'Algorithm analysis basics', 'Logic and reasoning in algorithms'], ex: ['Applying predicate logic to real-world problems', 'Logic-based reasoning and inference'] },
+    { t: 'Object-Oriented Programming using Python', topics: ['Classes and objects', 'Inheritance', 'Encapsulation basics'], ex: ['Polymorphism'] },
+    { t: 'Development of Graphical User Interface (GUI)', topics: ['GUI design principles', 'Event-driven programming basics', 'Widgets and layouts overview'], ex: ['Graphical user interface development with Tkinter', 'Exercise MCQs 1–9, short questions 1–8 and long questions 1–7'] },
+    { t: 'Code Testing and Debugging', rm: true, topics: ['Software testing basics', 'Debugging strategies', 'Code review practices'] },
+    { t: 'Data and Analytics', nw: true, topics: ['Data preprocessing for analytics', 'Exploratory data analysis', 'Machine learning basics'], ex: ['Validation and model improvement', 'Predictive modeling and causality', 'Machine learning tools and platforms'] },
+    { t: 'Hypothesis Testing', nw: true, topics: ['Hypotheses and significance', 'Tests for means and proportions', 'Interpreting test results'], ex: ['Data visualization for hypothesis testing'] },
+    { t: 'Applications of Computer Science', topics: ['Computing in medicine and education', 'AI applications in daily life', 'Computing in industry'], ex: ['Ethical and cultural implications of AI systems'] },
+    { t: 'Cybersecurity and Safe Digital Collaboration', nw: true, topics: ['Cyber threats and protection', 'Safe online collaboration', 'Data privacy basics'], ex: ['Digital collaboration and equity in computing', 'Ethical, legal and environmental impacts of computing'] },
+  ],
+  statistics: [
+    { t: 'Normal Distribution', topics: ['The normal curve and its properties', 'The standard normal distribution', 'Areas under the normal curve'] },
+    { t: 'Sampling Techniques', topics: ['Sampling methods', 'Simple random sampling', 'Sampling distributions basics'] },
+    { t: 'Estimation', topics: ['Point estimation', 'Interval estimation', 'Confidence intervals basics'] },
+    { t: 'Hypothesis Testing', topics: ['Null and alternative hypotheses', 'Level of significance', 'The test procedure basics'] },
+    { t: 'Simple Linear Regression', topics: ['The regression line equation', 'The least-squares method', 'Prediction using regression'] },
+    { t: 'Association', topics: ['Association of attributes', '2×2 contingency tables', 'Measures of association'] },
+    { t: 'Analysis of Time Series', topics: ['Components of a time series', 'Trend analysis basics', 'Seasonal variation basics'] },
+    { t: 'Orientation of Computers', topics: ['Computer fundamentals for statistics', 'Statistical software basics', 'Data handling with computers'] },
+  ],
+};
+
+const REAL: Partial<Record<number, Partial<Record<SubjectId, Raw27[]>>>> = { 9: C9, 10: C10, 11: C11, 12: C12 };
 
 export const SESSIONS = ['2026-27', '2025-26'] as const;
 export type SyllabusSession = (typeof SESSIONS)[number];
@@ -505,6 +594,8 @@ export function buildTextbooks(boardId = 'punjab', session: SyllabusSession = '2
               ? '2026–27 PECTAA New Syllabus — PCTB textbook · BISE 2027 smart syllabus (Notif. 1266)'
               : cls === 11
                 ? '2026–27 PECTAA New Syllabus — PCTB textbook · BISE 2027 smart syllabus (Notif. 1239)'
+                : cls === 12
+                  ? '2026–27 PECTAA New Syllabus — PCTB textbook · BISE 2027 smart syllabus (Notif. 1258)'
               : '2026–27 PECTAA New Syllabus — Punjab Textbook Board'
           : '2025–26 Punjab Textbook Board',
         publisher: 'Punjab Textbook Board',
@@ -532,7 +623,7 @@ export function buildChapters(textbooks: Textbook[]): Chapter[] {
     // PECTAA 2026–27 smart-syllabus exclusions/removals flagged only for 2026–27.
     const real = REAL[tb.classLevel]?.[tb.subjectId];
     if (real) {
-      const notif = tb.classLevel === 11 ? '1239, 6 Nov 2026' : tb.classLevel === 10 ? '1266, 20 Nov 2026' : '1238, 6 Nov 2026';
+      const notif = tb.classLevel === 12 ? '1258, 14 Nov 2026' : tb.classLevel === 11 ? '1239, 6 Nov 2026' : tb.classLevel === 10 ? '1266, 20 Nov 2026' : '1238, 6 Nov 2026';
       real.forEach((r, i) => {
         out.push({
           id: `${tb.id}-ch${i + 1}`,

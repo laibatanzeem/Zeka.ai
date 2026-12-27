@@ -306,3 +306,73 @@ describe('Class 11 real PCTB textbooks + PECTAA 2026–27 smart syllabus (Notif.
     expect(bioTb?.edition).toContain('Notif. 1239');
   });
 });
+
+describe('Class 12 real PCTB textbooks + PECTAA 2026–27 smart syllabus (Notif. 1258)', () => {
+  const db = seedDB();
+  const chs = (sub: string, session: string) =>
+    db.chapters.filter((c) => c.textbookId === `punjab-${session}-12-${sub}`).sort((a, b) => a.number - b.number);
+  const titles = (sub: string, session: string) => chs(sub, session).map((c) => c.title);
+
+  it('real book structures: Bio 13 (printed 13–25), Chem 17 (printed 17–33), Phy 9 (printed 13–21), Math 11, CS 9, Stats 8', () => {
+    expect(chs('biology', '2026-27')).toHaveLength(13);
+    expect(titles('biology', '2026-27')[0]).toBe('Thermoregulation and Osmoregulation');
+    expect(titles('biology', '2026-27')[12]).toBe('Ecology');
+    expect(chs('chemistry', '2026-27')).toHaveLength(17);
+    expect(titles('chemistry', '2026-27')[0]).toBe('Group 2 Elements');
+    expect(titles('chemistry', '2026-27')[16]).toBe('Water');
+    expect(chs('physics', '2026-27')).toHaveLength(9);
+    expect(titles('physics', '2026-27')[0]).toBe('Thermal Physics');
+    expect(titles('physics', '2026-27')[8]).toBe('Space and Environment');
+    expect(chs('mathematics', '2026-27')).toHaveLength(11);
+    expect(titles('mathematics', '2026-27')[0]).toBe('Graphical Representation of Functions');
+    expect(titles('mathematics', '2026-27')[10]).toBe('Vector Valued Functions and Their Derivatives');
+    expect(chs('computer-science', '2026-27')).toHaveLength(9);
+    expect(titles('computer-science', '2026-27')[4]).toBe('Code Testing and Debugging');
+    expect(chs('statistics', '2026-27')).toHaveLength(8);
+    expect(titles('statistics', '2026-27')[0]).toBe('Normal Distribution');
+    expect(titles('statistics', '2026-27')[7]).toBe('Orientation of Computers');
+  });
+
+  it('2026–27 removals per Notif. 1258: Bio Ch.22 Biostatistics, CS Unit 5; none elsewhere', () => {
+    expect(chs('biology', '2026-27')[9].removedFromExam).toBe(true); // Biostatistics (printed Ch. 22)
+    expect(chs('computer-science', '2026-27')[4].removedFromExam).toBe(true); // Code Testing and Debugging
+    for (const sub of ['chemistry', 'physics', 'mathematics', 'statistics']) {
+      expect(chs(sub, '2026-27').every((c) => !c.removedFromExam)).toBe(true);
+    }
+  });
+
+  it('2026–27 exclusions flagged per subject; Statistics carries none', () => {
+    expect(chs('biology', '2026-27')[0].excludedTopics).toContain('Basic mechanism of homeostasis (13.1.1)');
+    expect(chs('chemistry', '2026-27')[5].excludedTopics).toContain('Acidity of alcohols and phenols (22.2)');
+    expect(chs('physics', '2026-27')[4].excludedTopics).toContain('Rectification (17.12)');
+    expect(chs('mathematics', '2026-27')[8].excludedTopics).toContain('Graphs of inverse trigonometric functions (9.1, Figures 9.1–9.15)');
+    expect(chs('computer-science', '2026-27')[2].excludedTopics).toContain('Polymorphism');
+    // No deletions were notified for Statistics Class 12 — full book examinable.
+    expect(chs('statistics', '2026-27').every((c) => !c.excludedTopics && !c.removedFromExam)).toBe(true);
+    expect(chs('statistics', '2026-27')[0].revisedNote).toContain('1258');
+  });
+
+  it('2025–26 books carry the same structure without any flags', () => {
+    for (const sub of ['biology', 'chemistry', 'physics', 'mathematics', 'computer-science', 'statistics']) {
+      expect(titles(sub, '2025-26')).toEqual(titles(sub, '2026-27'));
+      expect(chs(sub, '2025-26').every((c) => !c.removedFromExam && !c.excludedTopics)).toBe(true);
+    }
+  });
+
+  it('every Class 12 chapter has topics with outcomes; bank questions attach for all six subjects', () => {
+    for (const sub of ['biology', 'chemistry', 'physics', 'mathematics', 'computer-science', 'statistics']) {
+      for (const ch of chs(sub, '2026-27')) {
+        expect(ch.topics.length, ch.title).toBeGreaterThanOrEqual(2);
+        for (const t of ch.topics) expect(t.outcomes.length).toBeGreaterThanOrEqual(2);
+      }
+      expect(db.questions.some((q) => q.classLevel === 12 && q.chapterId && q.subjectId === sub), sub).toBe(true);
+    }
+  });
+
+  it('2026–27 Class 12 editions cite PECTAA Notif. 1258', () => {
+    for (const sub of ['biology', 'chemistry', 'physics', 'mathematics', 'computer-science', 'statistics']) {
+      const tb = db.textbooks.find((t) => t.id === `punjab-2026-27-12-${sub}`);
+      expect(tb?.edition).toContain('Notif. 1258');
+    }
+  });
+});
