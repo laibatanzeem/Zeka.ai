@@ -87,3 +87,19 @@ table.dt td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align
 @keyframes sp{to{transform:rotate(360deg)}}
 .fadein{animation:fi .25s ease both}@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media print{.sidebar,.topbar{display:none!important}}
+
+/* ---- AI Tutor chat (ChatGPT-style) ---- */
+.chat-layout{display:flex;gap:16px;align-items:flex-start}
+.chat-history{width:284px;flex:0 0 284px;position:sticky;top:76px;max-height:calc(100vh - 96px);display:flex;flex-direction:column;overflow:hidden}
+.chat-history>div{overflow-y:auto}
+.chat-main{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+.chat-scroll{height:calc(100vh - 358px);min-height:340px;overflow-y:auto;scroll-behavior:smooth}
+.composer{display:flex;align-items:flex-end;gap:6px;border:1.5px solid var(--line);border-radius:22px;padding:7px 9px;background:#FBFCFE}
+.composer:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(65,105,245,.14)}
+.icon-btn{width:38px;height:38px;border-radius:50%;border:0;background:transparent;color:#5B6B8C;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.icon-btn:hover{background:#EEF2FF;color:var(--blue)}
+.icon-btn.listening{background:#FEE2E2;color:var(--bad);animation:pulse 1.2s ease-in-out infinite}
+.send-btn{width:38px;height:38px;border-radius:50%;border:0;background:var(--grad);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;box-shadow:0 4px 12px rgba(65,105,245,.35)}
+.send-btn:disabled{opacity:.35;box-shadow:none}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+@media(max-width:900px){.chat-layout{flex-direction:column}.chat-history{width:100%;flex:none;position:static;max-height:340px}.chat-scroll{height:52vh}}

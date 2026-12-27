@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Landing from './pages/Landing';
-import { LearnPage, OfflinePage, PracticePage, ProgressPage, StudentDashboard, TutorPage } from './pages/Student';
+import { LearnPage, OfflinePage, PracticePage, ProgressPage, StudentDashboard } from './pages/Student';
+import TutorPage from './pages/TutorChat';
 import { EvaluatePage, LessonPage, PaperPage, TeacherDashboard } from './pages/Teacher';
 import { SchoolPage } from './pages/SchoolAdmin';
 import ScanLearnPage from './pages/ScanLearn';
