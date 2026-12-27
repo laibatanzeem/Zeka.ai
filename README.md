@@ -39,6 +39,8 @@ Set `DATABASE_URL` for PostgreSQL (see `docker-compose.yml`); set `OPENAI_API_KE
 `ANTHROPIC_API_KEY` to enable cloud tutoring. Keys live **only** on the server. Without keys the tutor
 answers from the local knowledge engine — fully offline-safe.
 
+**Google Sign-In:** create an OAuth 2.0 Web Client ID in Google Cloud Console (authorized JavaScript origin = your app URL), then set `GOOGLE_CLIENT_ID` on the backend and `VITE_GOOGLE_CLIENT_ID` on the frontend. The frontend loads Google Identity Services; the backend verifies ID tokens at `POST /api/auth/google` (audience-checked) and links/creates the Zekâ account by verified email. Without a Client ID the UI shows a clearly-labelled demo account chooser.
+
 ## Architecture at a glance
 
 ```

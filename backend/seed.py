@@ -2,9 +2,10 @@
 Usage: python seed.py   (demo password: demo1234)"""
 import models
 import security
-from database import SessionLocal, engine
+from database import SessionLocal, ensure_columns, engine
 
 models.Base.metadata.create_all(bind=engine)
+ensure_columns()
 db = SessionLocal()
 
 if not db.query(models.Board).first():

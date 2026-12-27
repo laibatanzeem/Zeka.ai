@@ -33,9 +33,10 @@ from sqlalchemy.orm import Session
 import models
 import security
 from ai_service import TutorContext, ask_tutor
-from database import SessionLocal, engine, get_db
+from database import SessionLocal, ensure_columns, engine, get_db
 
 models.Base.metadata.create_all(bind=engine)
+ensure_columns()
 
 app = FastAPI(title="Zekâ AI API", version="1.0.0",
               description="One connected education ecosystem — students, teachers, schools, intelligence.")
@@ -66,6 +67,11 @@ class LoginIn(BaseModel):
     password: str
 
 
+class GoogleLoginIn(BaseModel):
+    id_token: str
+    class_level: Optional[int] = None  # for students created on first Google sign-in
+
+
 class TutorIn(BaseModel):
     message: str
     context: TutorContext = TutorContext()
@@ -91,7 +97,8 @@ class GradeIn(BaseModel):
 def public_user(u: models.User) -> dict:
     return {"id": u.id, "name": u.name, "email": u.email, "role": u.role,
             "class_level": u.class_level, "institution_id": u.institution_id,
-            "board_id": u.board_id, "language": u.language, "active": u.active}
+            "board_id": u.board_id, "language": u.language, "active": u.active,
+            "auth_provider": getattr(u, "auth_provider", "password"), "picture": getattr(u, "picture", None)}
 
 
 def require_role(user: models.User, *roles: str) -> models.User:
@@ -127,6 +134,44 @@ def login(body: LoginIn, db: Session = Depends(get_db)):
     if not u.active:
         raise HTTPException(403, "This account has been deactivated.")
     return {"user": public_user(u), "access_token": security.create_token(u.id, u.role), "token_type": "bearer"}
+
+
+@app.post("/api/auth/google")
+def google_login(body: GoogleLoginIn, db: Session = Depends(get_db)):
+    """Sign in / register with Google (PRD §10). Verifies the ID token server-side with
+    GOOGLE_CLIENT_ID as audience, then links to the existing account with that email
+    or creates a new student account. Password login stays disabled for Google accounts."""
+    client_id = os.getenv("GOOGLE_CLIENT_ID")
+    if not client_id:
+        raise HTTPException(503, "Google sign-in is not configured on this server (set GOOGLE_CLIENT_ID).")
+    try:
+        info = security.verify_google_token(body.id_token, client_id)
+    except Exception:
+        raise HTTPException(401, "Invalid or expired Google credential.")
+    verified = info.get("email_verified")
+    if not (verified is True or verified == "true"):
+        raise HTTPException(403, "Google did not verify this email address.")
+    email = str(info.get("email", "")).lower()
+    if not email:
+        raise HTTPException(401, "Google credential has no email.")
+    user = db.query(models.User).filter(models.User.email == email).first()
+    if user:
+        if not user.active:
+            raise HTTPException(403, "This account has been deactivated.")
+    else:
+        name = (info.get("name") or email.split("@")[0]).strip()
+        user = models.User(name=name, email=email,
+                           password_hash="!google-managed-no-password", role="student",
+                           class_level=body.class_level or 11, auth_provider="google",
+                           picture=info.get("picture"))
+        db.add(user)
+    if getattr(user, "auth_provider", "password") != "google":
+        user.auth_provider = "google"  # linked existing account
+    if info.get("picture"):
+        user.picture = info["picture"]
+    db.add(models.AuditLog(actor_id=user.id, action="login_google", detail=f"Google sign-in for {email}"))
+    db.commit(); db.refresh(user)
+    return {"user": public_user(user), "access_token": security.create_token(user.id, user.role), "token_type": "bearer"}
 
 
 @app.get("/api/me")

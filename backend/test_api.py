@@ -86,3 +86,38 @@ def test_register_rejects_platform_admin():
     r = client.post("/api/auth/register", json={
         "name": "X", "email": "x@zeka.ai", "password": "secret1", "role": "platform_admin"})
     assert r.status_code == 403
+
+
+def test_google_login_not_configured(monkeypatch):
+    monkeypatch.delenv("GOOGLE_CLIENT_ID", raising=False)
+    r = client.post("/api/auth/google", json={"id_token": "whatever"})
+    assert r.status_code == 503
+
+
+def test_google_login_creates_then_reuses_account(monkeypatch):
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", "test-client-id")
+    monkeypatch.setattr(security, "verify_google_token", lambda tok, cid: {
+        "email": "New.Parent@gmail.com", "name": "New Parent",
+        "email_verified": True, "picture": "https://example.com/p.jpg", "sub": "g-123"})
+    r = client.post("/api/auth/google", json={"id_token": "fake", "class_level": 10})
+    assert r.status_code == 200, r.text
+    u = r.json()["user"]
+    assert u["email"] == "new.parent@gmail.com" and u["role"] == "student" and u["class_level"] == 10
+    # second sign-in reuses the same account (no duplicate)
+    r2 = client.post("/api/auth/google", json={"id_token": "fake"})
+    assert r2.json()["user"]["id"] == u["id"]
+
+
+def test_google_login_links_existing_and_requires_verified_email(monkeypatch):
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", "test-client-id")
+    monkeypatch.setattr(security, "verify_google_token", lambda tok, cid: {
+        "email": "teacher@zeka.ai", "name": "Dr. Sana Tariq", "email_verified": "true", "sub": "g-999"})
+    r = client.post("/api/auth/google", json={"id_token": "fake"})
+    assert r.status_code == 200 and r.json()["user"]["id"] == "t1" and r.json()["user"]["role"] == "teacher"
+
+    monkeypatch.setattr(security, "verify_google_token", lambda tok, cid: {
+        "email": "unverified@gmail.com", "email_verified": False, "sub": "g-1"})
+    assert client.post("/api/auth/google", json={"id_token": "fake"}).status_code == 403
+
+    monkeypatch.setattr(security, "verify_google_token", lambda tok, cid: (_ for _ in ()).throw(ValueError("bad")))
+    assert client.post("/api/auth/google", json={"id_token": "fake"}).status_code == 401

@@ -159,7 +159,7 @@ export default function App() {
           <Avatar name={user.name} hue={user.avatarHue} />
           <div style={{ minWidth: 0 }}>
             <div style={{ fontWeight: 700, fontSize: 13.5, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{user.name}</div>
-            <div className="small" style={{ color: '#7E8DB5' }}>{user.email}</div>
+            <div className="small" style={{ color: '#7E8DB5' }}>{user.email}{user.authProvider === 'google' && <span className="chip" style={{ marginLeft: 6, background: 'rgba(255,255,255,.14)', color: '#DCE3F5', fontSize: 10, padding: '2px 8px' }}>Google</span>}</div>
           </div>
         </div>
         <button className="navitem" style={{ marginTop: 10 }} onClick={logout}><Icon n="logout" size={18} /> Log out</button>

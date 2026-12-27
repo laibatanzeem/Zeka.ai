@@ -16,6 +16,9 @@ export interface User {
   language: Lang;
   avatarHue: number;
   active: boolean;
+  /** how the account authenticates: own password or Google Sign-In (PRD §10) */
+  authProvider?: 'password' | 'google';
+  picture?: string;
   createdAt: string;
 }
 

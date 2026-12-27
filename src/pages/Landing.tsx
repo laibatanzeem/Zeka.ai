@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Icon, Logo, ZMark } from '../components/ui';
 import type { DB, Role, User } from '../lib/types';
 import { hashPassword, uid } from '../lib/store';
+import { buildGoogleUser, isEmailVerified, profileFromCredential, type GoogleProfile } from '../lib/googleAuth';
 import { SUBJECTS } from '../lib/curriculum';
 
 interface Props {
@@ -32,6 +33,23 @@ const PERKS = [
   'English, Urdu & Roman Urdu · Punjab Board first, more boards next',
 ];
 
+function GoogleG({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
+      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+    </svg>
+  );
+}
+
+const GOOGLE_DEMO_ACCOUNTS: { name: string; email: string; role: Role; desc: string; hue: number }[] = [
+  { name: 'Ayesha Khan', email: 'ayesha.khan@gmail.com', role: 'student', desc: 'Student · Class 11', hue: 222 },
+  { name: 'Dr. Sana Tariq', email: 'sana.tariq@gmail.com', role: 'teacher', desc: 'Teacher', hue: 280 },
+  { name: 'Principal Office', email: 'office@ggc.edu.pk', role: 'school_admin', desc: 'School administrator', hue: 200 },
+];
+
 export default function Landing({ db, onLogin, onRegister, toast }: Props) {
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [email, setEmail] = useState('');
@@ -58,10 +76,58 @@ export default function Landing({ db, onLogin, onRegister, toast }: Props) {
       classLevel: role === 'student' ? cls : undefined, language: 'en',
       avatarHue: 200 + Math.floor(Math.random() * 120), active: true, createdAt: new Date().toISOString(),
     };
-    onRegister(u);
+    onRegister(u); onLogin(u.id);
   };
 
   const quickDemo = (em: string) => { setEmail(em); setPassword('demo1234'); setMode('login'); setErr(''); };
+
+  // ---- Google Sign-In ----
+  const [showGoogleDemo, setShowGoogleDemo] = useState(false);
+  const gisRef = React.useRef<HTMLDivElement>(null);
+  const googleClientId = (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_GOOGLE_CLIENT_ID;
+
+  const finishGoogle = (profile: GoogleProfile, roleOverride?: Role) => {
+    const { user, isNew } = buildGoogleUser(profile, db.users, roleOverride);
+    if (isNew) onRegister(user);
+    onLogin(user.id);
+    setShowGoogleDemo(false);
+    toast(`Welcome${isNew ? ' to Zekâ AI' : ' back'}, ${user.name.split(' ')[0]} — signed in with Google.`);
+  };
+
+  // Real Google Identity Services when GOOGLE_CLIENT_ID is configured (VITE_GOOGLE_CLIENT_ID).
+  React.useEffect(() => {
+    if (!googleClientId) return;
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.onload = () => {
+      const g = (window as unknown as { google?: any }).google;
+      if (!g || !gisRef.current) return;
+      g.accounts.id.initialize({
+        client_id: googleClientId,
+        callback: (resp: { credential: string }) => {
+          try {
+            const profile = profileFromCredential(resp.credential);
+            if (!isEmailVerified(profile)) { toast('Google did not verify this email address.'); return; }
+            finishGoogle(profile);
+          } catch { toast('Could not read the Google credential — please try again.'); }
+        },
+      });
+      g.accounts.id.renderButton(gisRef.current, { theme: 'outline', size: 'large', width: 296, text: 'continue_with', shape: 'rectangular' });
+    };
+    document.head.appendChild(script);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [googleClientId]);
+
+  const startGoogle = () => {
+    if (googleClientId) {
+      const btn = gisRef.current?.querySelector('button') as HTMLElement | null;
+      if (btn) { btn.click(); return; }
+      toast('Google is still loading — try again in a moment.');
+      return;
+    }
+    setShowGoogleDemo(true); // preview demo chooser (no Client ID configured in this deployment)
+  };
 
   return (
     <div>
@@ -168,6 +234,17 @@ export default function Landing({ db, onLogin, onRegister, toast }: Props) {
                 <label className="flabel">Password</label>
                 <input className="input" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" style={{ marginBottom: 16 }} />
                 <button className="btn btn-p" style={{ width: '100%', justifyContent: 'center' }} type="submit"><Icon n="shield" size={17} /> Log in securely</button>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '16px 0 4px' }}>
+                  <span style={{ flex: 1, borderTop: '1px solid #E4E8F2' }} /><span className="muted small">or</span><span style={{ flex: 1, borderTop: '1px solid #E4E8F2' }} />
+                </div>
+                {googleClientId ? (
+                  <div ref={gisRef} style={{ display: 'flex', justifyContent: 'center', marginTop: 8, minHeight: 44 }} />
+                ) : (
+                  <button type="button" className="btn btn-ghost" style={{ width: '100%', justifyContent: 'center', marginTop: 8, padding: '11px 18px' }} onClick={startGoogle}>
+                    <GoogleG /> Continue with Google
+                  </button>
+                )}
+                <p className="muted small" style={{ marginTop: 8, textAlign: 'center' }}>New here? Google creates your student account instantly — or use “Create account” above.</p>
                 <p className="muted small" style={{ marginTop: 12, lineHeight: 1.5 }}>Demo data stays in this browser. In production, authentication, bcrypt hashing and PostgreSQL run in the FastAPI backend (<span className="kbd">backend/</span>).</p>
               </form>
             ) : (
@@ -189,6 +266,29 @@ export default function Landing({ db, onLogin, onRegister, toast }: Props) {
             )}
           </div>
         </div>
+        {showGoogleDemo && (
+          <div className="modal-bg" onClick={() => setShowGoogleDemo(false)}>
+            <div className="modal" style={{ maxWidth: 420 }} onClick={(e) => e.stopPropagation()}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
+                <GoogleG size={26} /><h3 style={{ margin: 0 }}>Choose an account</h3>
+              </div>
+              <p className="muted small" style={{ lineHeight: 1.55 }}>to continue to <b style={{ color: '#101A35' }}>Zekâ AI</b></p>
+              <div style={{ display: 'grid', gap: 8, marginTop: 10 }}>
+                {GOOGLE_DEMO_ACCOUNTS.map((a) => (
+                  <button key={a.email} className="btn btn-ghost" style={{ justifyContent: 'flex-start', width: '100%', padding: '11px 14px', gap: 12 }} onClick={() => finishGoogle({ sub: a.email, email: a.email, name: a.name, email_verified: true }, a.role)}>
+                    <span className="avatar" style={{ width: 36, height: 36, background: `linear-gradient(135deg,hsl(${a.hue},72%,45%),hsl(${a.hue + 40},72%,55%))`, fontSize: 14 }}>{a.name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()}</span>
+                    <span style={{ textAlign: 'left' }}><b style={{ fontSize: 14.5 }}>{a.name}</b><br /><span className="muted small">{a.email}</span></span>
+                    <span className="chip chip-blue" style={{ marginLeft: 'auto' }}>{a.desc}</span>
+                  </button>
+                ))}
+              </div>
+              <div style={{ background: '#F7F8FC', border: '1px solid #E4E8F2', borderRadius: 12, padding: '10px 13px', marginTop: 14, fontSize: 12.5, lineHeight: 1.6 }} className="muted">
+                <b style={{ color: '#101A35' }}>Preview demo:</b> this deployment has no Google Client ID configured, so accounts are simulated locally. In production Zekâ loads Google Identity Services, sends the ID token to the backend (<span className="kbd">POST /api/auth/google</span>) which verifies it with Google — same one-tap experience, cryptographically verified.
+              </div>
+              <button className="btn btn-ghost btn-sm" style={{ marginTop: 12 }} onClick={() => setShowGoogleDemo(false)}>Cancel</button>
+            </div>
+          </div>
+        )}
         <p className="muted small" style={{ textAlign: 'center', padding: '26px 0 34px' }}>Zekâ AI · Midnight Navy #101A35 · Electric Blue #4169F5 · Violet #7657E8 · For Pakistan's classrooms — online and offline.</p>
       </div>
     </div>

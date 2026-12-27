@@ -6,6 +6,7 @@ Status key: ✅ working · 🟡 foundation/stub with real behaviour · ⏳ later
 - ✅ Repository, modular structure (frontend/backend/AI separated, §18)
 - ✅ Web PWA app structure + FastAPI backend + PostgreSQL schema (SQLite dev fallback, `docker-compose.yml`)
 - ✅ Authentication (register/login, bcrypt in backend, JWT), password rules, deactivation
+- ✅ **Google Sign-In**: GIS button → backend-verified ID token (`/api/auth/google`, audience-checked, verified-email required), account linking by email, new students auto-created; demo chooser when no Client ID is configured
 - ✅ Roles & RBAC: student / teacher / school_admin / platform_admin with distinct navigation & API gates
 - ✅ Design system: brand colours, geometric-Z logo (SVG from supplied artwork), responsive, loading/empty states
 - ✅ Curriculum data model (board→textbook→chapter→topic→outcomes→questions), migrations via SQLAlchemy models

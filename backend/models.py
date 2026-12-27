@@ -30,6 +30,8 @@ class User(Base):
     institution_id = Column(String, ForeignKey("institutions.id"), nullable=True)
     language = Column(String, default="en")
     active = Column(Boolean, default=True)
+    auth_provider = Column(String, default="password")  # password | google
+    picture = Column(String, nullable=True)
     created_at = Column(DateTime(timezone=True), default=now)
 
 
