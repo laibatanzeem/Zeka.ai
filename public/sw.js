@@ -2,7 +2,7 @@
    Preview/dev hosts (Vite dev port 5173, Arena preview proxy *.e2b.app) bypass the
    cache entirely so the live preview always serves the newest code; production
    (real domain) keeps the offline app-shell cache. */
-const CACHE = 'zeka-shell-v2';
+const CACHE = 'zeka-shell-v3';
 const PREVIEW = location.port === '5173' || location.hostname.endsWith('.e2b.app');
 
 self.addEventListener('install', (e) => {

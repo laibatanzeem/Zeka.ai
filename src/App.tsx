@@ -6,7 +6,7 @@ import { EvaluatePage, LessonPage, PaperPage, TeacherDashboard } from './pages/T
 import { SchoolPage } from './pages/SchoolAdmin';
 import ScanLearnPage from './pages/ScanLearn';
 import { AdminPage } from './pages/Admin';
-import { Avatar, Icon, Logo } from './components/ui';
+import { Avatar, Icon, ZMark } from './components/ui';
 import type { AppCtx } from './lib/context';
 import type { DB, Lang, Role, SubjectId, User } from './lib/types';
 import { loadDB, resetDB, saveDB, uid } from './lib/store';
@@ -62,7 +62,7 @@ export default function App() {
     const on = () => setBrowserOnline(true);
     const off = () => setBrowserOnline(false);
     window.addEventListener('online', on); window.addEventListener('offline', off);
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js?v=3').catch(() => {});
     return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
   }, []);
 
@@ -177,7 +177,13 @@ export default function App() {
       <header className="app-header">
         <button type="button" className="icon-btn header-toggle" title={panel === 'full' ? 'Collapse panel' : 'Expand panel — history & options'} onClick={cyclePanel}><Icon n="layers" size={19} /></button>
         <button type="button" onClick={() => ctx.go('dashboard')} title="Zekâ AI — home" style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
-          <Logo compact />
+          <span className="hdr-logo">
+            <ZMark size={36} />
+            <span className="hdr-logo-text">
+              <span className="hdr-logo-name">Zekâ</span>
+              <span className="hdr-logo-sub">AI EDUCATION ECOSYSTEM</span>
+            </span>
+          </span>
         </button>
         <span style={{ flex: 1 }} />
         <select className="input header-select" value={curriculumSession} title="Syllabus module (PECTAA) — 2026–27 new syllabus or 2025–26"
