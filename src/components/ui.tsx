@@ -4,7 +4,7 @@ import {
   Building2, BrainCircuit, LayoutDashboard, BookOpen, MessageSquareText, ClipboardList,
   TrendingUp, Download, School, FileText, PenLine, ClipboardCheck, Users, Settings,
   ShieldCheck, Wifi, WifiOff, ChevronRight, CheckCircle2, XCircle, AlertTriangle,
-  Clock, Sparkles, LogOut, Search, Home, Layers, Flag, CreditCard, Database, Bot,
+  Clock, Sparkles, LogOut, Search, Home, Layers, Flag, CreditCard, Database, Bot, Mic,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -16,7 +16,7 @@ export const ICONS: Record<string, LucideIcon> = {
   checkclip: ClipboardCheck, users: Users, settings: Settings, shield: ShieldCheck,
   wifi: Wifi, wifioff: WifiOff, chev: ChevronRight, ok: CheckCircle2, bad: XCircle,
   warn: AlertTriangle, clock: Clock, spark: Sparkles, logout: LogOut, search: Search,
-  home: Home, layers: Layers, flag: Flag, card: CreditCard, db: Database, bot: Bot,
+  home: Home, layers: Layers, flag: Flag, card: CreditCard, db: Database, bot: Bot, mic: Mic,
 };
 export const Icon = ({ n, size = 20, color }: { n: string; size?: number; color?: string }) => {
   const C = ICONS[n] ?? BookOpen;

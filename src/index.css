@@ -140,3 +140,28 @@ table.dt td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align
 }
 @media(max-width:480px){.online-badge-text{display:none}.header-select{max-width:122px}}
 @media print{.drawer,.app-header,.drawer-backdrop{display:none!important}}
+
+/* Thin icon rail <-> expandable panel + ChatGPT-style pill composer */
+.drawer{width:292px;flex-basis:292px;transition:margin-left .28s ease,width .28s ease,flex-basis .28s ease,transform .28s ease}
+.drawer.rail{width:68px;flex-basis:68px}
+.drawer.closed{margin-left:-292px}
+.drawer .dlabel{white-space:nowrap}
+.drawer.rail .dlabel,.drawer.rail .rail-hide{display:none!important}
+.rail-show{display:none}
+.drawer.rail .rail-show{display:flex}
+.drawer.rail .drawer-nav{justify-content:center;padding:12px 0}
+.drawer.rail .drawer-newchat{padding:11px 0}
+.drawer.rail .drawer-head{justify-content:center;padding-bottom:14px}
+.drawer.rail .drawer-foot{padding-top:12px}
+.drawer.rail .user-row{justify-content:center;padding:0!important}
+@media(max-width:1099px){.drawer.full{transform:translateX(0)}.drawer.rail{transform:translateX(-105%);margin-left:0}}
+.composer{border-radius:28px;padding:8px 8px 8px 6px;background:#fff;box-shadow:0 2px 16px rgba(16,26,53,.07)}
+.composer-wrap{position:relative}
+.composer-plus{font-size:24px;font-weight:400;color:#26335C;line-height:1}
+.send-btn{font-size:20px;font-weight:700}
+.send-btn.listening{background:#DC2626;animation:pulse 1.2s ease-in-out infinite}
+.attach-menu{position:absolute;bottom:calc(100% + 10px);left:0;width:280px;max-width:82vw;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(16,26,53,.18);padding:6px;z-index:30}
+.attach-item{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;padding:10px 12px;border-radius:12px;cursor:pointer;font-family:inherit;color:#4169F5}
+.attach-item:hover{background:#F3F5FB}
+.attach-item b{font-size:14px;color:#101A35;display:block;font-weight:650}
+.attach-item span span{font-size:12px;color:#66708A;line-height:1.45}

@@ -23,6 +23,7 @@ export default function TutorPage(ctx: AppCtx) {
   const [busy, setBusy] = useState(false);
   const [attaching, setAttaching] = useState(false);
   const [listening, setListening] = useState(false);
+  const [attachOpen, setAttachOpen] = useState(false);
   const [threadId, setThreadId] = useState<string | undefined>(
     db.tutorThreads.filter((t) => t.userId === user.id).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]?.id
   );
@@ -79,6 +80,7 @@ export default function TutorPage(ctx: AppCtx) {
     const q = (raw ?? query).trim();
     if (!q || busy || attaching) return;
     const tid = ensureThread();
+    setAttachOpen(false);
     setQuery(''); setBusy(true);
     ctx.update((d) => {
       const t = d.tutorThreads.find((x) => x.id === tid)!;
@@ -257,24 +259,41 @@ export default function TutorPage(ctx: AppCtx) {
 
           {/* ---------- composer ---------- */}
           <div style={{ padding: '10px 14px 14px', borderTop: '1px solid #E4E8F2' }}>
-            <div className="composer">
-              <button type="button" className="icon-btn" title="Take a photo of a book page" onClick={() => cameraRef.current?.click()}><Icon n="present" size={19} /></button>
-              <button type="button" className="icon-btn" title="Upload photo / PDF / text" onClick={() => fileRef.current?.click()}><Icon n="download" size={18} /></button>
-              <textarea
-                ref={inputRef}
-                rows={1}
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(); } }}
-                placeholder={ctx.language === 'roman' ? `Zekâ se poochhen… (📷 page attach kar sakte hain)` : ctx.language === 'ur' ? 'زکا سے پوچھیں…' : `Ask about ${subjectName(subject)}… attach a page 📷`}
-                style={{ flex: 1, border: 0, outline: 'none', resize: 'none', background: 'transparent', fontSize: 15, lineHeight: 1.5, padding: '8px 2px', fontFamily: 'inherit', color: '#101A35' }}
-              />
-              <button type="button" className={`icon-btn ${listening ? 'listening' : ''}`} title={listening ? 'Stop voice input' : 'Voice input'} onClick={toggleMic}><Icon n="chat" size={18} /></button>
-              {busy || attaching ? (
-                <span className="spin" style={{ borderTopColor: '#4169F5', borderColor: '#c7d2fe', borderTop: '2px solid #4169F5', margin: '0 8px' }} />
-              ) : (
-                <button type="button" className="send-btn" title="Send (Enter)" disabled={!query.trim()} onClick={() => void send()}><Icon n="chev" size={19} /></button>
+            <div className="composer-wrap">
+              {attachOpen && (
+                <>
+                  <div style={{ position: 'fixed', inset: 0, zIndex: 25 }} onClick={() => setAttachOpen(false)} />
+                  <div className="attach-menu">
+                    <button type="button" className="attach-item" onClick={() => { setAttachOpen(false); cameraRef.current?.click(); }}>
+                      <Icon n="present" size={20} />
+                      <span><b>Camera</b><span>Scan a textbook page — Zekâ reads it, breaks it down &amp; teaches</span></span>
+                    </button>
+                    <button type="button" className="attach-item" onClick={() => { setAttachOpen(false); fileRef.current?.click(); }}>
+                      <Icon n="download" size={20} />
+                      <span><b>Upload document</b><span>Photo, PDF or text file from this device</span></span>
+                    </button>
+                  </div>
+                </>
               )}
+              <div className="composer">
+                <button type="button" className="icon-btn composer-plus" title="Add — camera or upload a page" onClick={() => setAttachOpen(!attachOpen)}>{attachOpen ? '✕' : '+'}</button>
+                <textarea
+                  ref={inputRef}
+                  rows={1}
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(); } }}
+                  placeholder={ctx.language === 'roman' ? 'Zekâ se poochhen…' : ctx.language === 'ur' ? 'زکا سے پوچھیں…' : 'Ask Zekâ…'}
+                  style={{ flex: 1, border: 0, outline: 'none', resize: 'none', background: 'transparent', fontSize: 15, lineHeight: 1.5, padding: '10px 2px', fontFamily: 'inherit', color: '#101A35' }}
+                />
+                {busy || attaching ? (
+                  <span className="spin" style={{ borderTopColor: '#4169F5', borderColor: '#c7d2fe', borderTop: '2px solid #4169F5', margin: '0 8px' }} />
+                ) : query.trim() ? (
+                  <button type="button" className="send-btn" title="Send (Enter)" onClick={() => void send()}>↑</button>
+                ) : (
+                  <button type="button" className={`send-btn ${listening ? 'listening' : ''}`} title={listening ? 'Stop voice input' : 'Voice input — or type to send'} onClick={toggleMic}><Icon n="mic" size={19} color="#fff" /></button>
+                )}
+              </div>
             </div>
             <p className="muted" style={{ fontSize: 11.5, margin: '8px 4px 0', textAlign: 'center' }}>Zekâ cites your textbook · Enter ↵ to send</p>
           </div>

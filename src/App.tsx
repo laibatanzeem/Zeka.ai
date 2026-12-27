@@ -53,7 +53,7 @@ export default function App() {
   const [language, setLanguage] = useState<Lang>('en');
   const [onlineSim, setOnlineSim] = useState<boolean | null>(null);
   const [browserOnline, setBrowserOnline] = useState(navigator.onLine);
-  const [drawerOpen, setDrawerOpen] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 1100);
+  const [panel, setPanel] = useState<'closed' | 'rail' | 'full'>(() => (typeof window !== 'undefined' && window.innerWidth >= 1100 ? 'rail' : 'closed'));
   const [openThreadId, setOpenThreadId] = useState<string | null>(null);
   const [activeThreadId, setActiveThreadId] = useState<string | null>(null);
   const [drawerSearch, setDrawerSearch] = useState('');
@@ -109,7 +109,7 @@ export default function App() {
 
   const ctx: AppCtx = useMemo(() => ({
     db, user: user!, update, toast,
-    go: (p, pr) => { setPage(p); setParam(pr); if (typeof window !== 'undefined' && window.innerWidth < 1100) setDrawerOpen(false); window.scrollTo({ top: 0 }); },
+    go: (p, pr) => { setPage(p); setParam(pr); if (typeof window !== 'undefined' && window.innerWidth < 1100) setPanel('closed'); window.scrollTo({ top: 0 }); },
     page, param, curriculumSession, setCurriculumSession, contextClass, setContextClass, contextSubject, setContextSubject,
     language,
     setLanguage: (l) => { setLanguage(l); if (user) update((d) => { const u = d.users.find((x) => x.id === user.id); if (u) u.language = l; }); },
@@ -166,12 +166,16 @@ export default function App() {
     update((d) => { d.tutorThreads = d.tutorThreads.filter((t) => t.id !== id); }, 'Chat deleted.');
     if (activeThreadId === id) setActiveThreadId(null);
   };
-  const closeDrawerMobile = () => { if (typeof window !== 'undefined' && window.innerWidth < 1100) setDrawerOpen(false); };
+  const isNarrow = () => typeof window !== 'undefined' && window.innerWidth < 1100;
+  const cyclePanel = () => setPanel((pn) => (isNarrow() ? (pn === 'full' ? 'closed' : 'full') : pn === 'full' ? 'rail' : 'full'));
+  const closePanel = () => setPanel(isNarrow() ? 'closed' : 'rail');
+  const searchRef = useRef<HTMLInputElement>(null);
+  const expandAndSearch = () => { setPanel('full'); window.setTimeout(() => searchRef.current?.focus(), 80); };
 
   return (
     <div className="app-shell">
       <header className="app-header">
-        <button type="button" className="icon-btn header-toggle" title={drawerOpen ? 'Close panel' : 'Open panel — history & options'} onClick={() => setDrawerOpen(!drawerOpen)}><Icon n="layers" size={19} /></button>
+        <button type="button" className="icon-btn header-toggle" title={panel === 'full' ? 'Collapse panel' : 'Expand panel — history & options'} onClick={cyclePanel}><Icon n="layers" size={19} /></button>
         <button type="button" onClick={() => ctx.go('dashboard')} title="Zekâ AI — home" style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
           <Logo compact />
         </button>
@@ -187,17 +191,20 @@ export default function App() {
       </header>
 
       <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
-        <aside className={`drawer ${drawerOpen ? 'open' : 'closed'}`}>
+        <aside className={`drawer ${panel}`}>
           <div className="drawer-head">
-            <span className="drawer-title">Menu</span>
-            <button type="button" className="icon-btn" title="Close panel" onClick={() => setDrawerOpen(false)} style={{ fontSize: 15, lineHeight: 1 }}>✕</button>
+            <span className="drawer-title rail-hide">Menu</span>
+            <button type="button" className="icon-btn rail-show" title="Expand panel" onClick={cyclePanel}><Icon n="layers" size={18} /></button>
+            <button type="button" className="icon-btn rail-hide" title="Collapse panel" onClick={closePanel} style={{ fontSize: 15, lineHeight: 1 }}>✕</button>
           </div>
-          <button type="button" className="btn btn-p drawer-newchat" onClick={() => openThread('new')}><Icon n="chat" size={16} /> New chat</button>
+          <button type="button" className="btn btn-p drawer-newchat" onClick={() => openThread('new')} title="New chat"><Icon n="chat" size={16} /> <span className="dlabel">New chat</span></button>
 
-          <div className="drawer-section">
+          <button type="button" className="drawer-nav rail-show" title="Search chats" onClick={expandAndSearch}><Icon n="search" size={19} /></button>
+
+          <div className="drawer-section rail-hide">
             <div className="drawer-label">History</div>
             <div style={{ position: 'relative', margin: '0 4px 8px' }}>
-              <input className="input drawer-search" placeholder="Search chats…" value={drawerSearch} onChange={(e) => setDrawerSearch(e.target.value)} />
+              <input ref={searchRef} className="input drawer-search" placeholder="Search chats…" value={drawerSearch} onChange={(e) => setDrawerSearch(e.target.value)} />
               <span style={{ position: 'absolute', left: 11, top: 10, color: '#66708A' }}><Icon n="search" size={16} /></span>
             </div>
             {histFiltered.length === 0 && <p className="muted small" style={{ padding: '4px 8px' }}>{drawerSearch ? 'No chats match your search.' : 'No chats yet — tap New chat above.'}</p>}
@@ -218,17 +225,17 @@ export default function App() {
           </div>
 
           <div className="drawer-section">
-            <div className="drawer-label">Other options</div>
+            <div className="drawer-label rail-hide">Other options</div>
             {nav.map((n) => (
-              <button key={n.id} type="button" className={`drawer-nav ${page === n.id ? 'active' : ''}`} onClick={() => { ctx.go(n.id); closeDrawerMobile(); }}>
-                <Icon n={n.icon} size={19} /> {n.label}
-                {n.id === 'evaluate' && db.evaluations.some((e) => e.status === 'pending') && <span className="chip" style={{ marginLeft: 'auto', background: '#F59E0B', color: '#fff' }}>{db.evaluations.filter((e) => e.status === 'pending').length}</span>}
-                {n.id === 'offline' && queuedCount > 0 && <span className="chip" style={{ marginLeft: 'auto', background: '#F59E0B', color: '#fff' }}>{queuedCount}</span>}
+              <button key={n.id} type="button" className={`drawer-nav ${page === n.id ? 'active' : ''}`} onClick={() => ctx.go(n.id)}>
+                <Icon n={n.icon} size={19} /> <span className="dlabel">{n.label}</span>
+                {n.id === 'evaluate' && db.evaluations.some((e) => e.status === 'pending') && <span className="chip rail-hide" style={{ marginLeft: 'auto', background: '#F59E0B', color: '#fff' }}>{db.evaluations.filter((e) => e.status === 'pending').length}</span>}
+                {n.id === 'offline' && queuedCount > 0 && <span className="chip rail-hide" style={{ marginLeft: 'auto', background: '#F59E0B', color: '#fff' }}>{queuedCount}</span>}
               </button>
             ))}
           </div>
 
-          <div className="drawer-section">
+          <div className="drawer-section rail-hide">
             <div className="drawer-label">Settings</div>
             <label className="drawer-setrow"><span>Studying class</span>
               <select className="input" value={contextClass} onChange={(e) => setContextClass(Number(e.target.value))}>{[9, 10, 11, 12].map((c) => <option key={c} value={c}>Class {c}</option>)}</select>
@@ -242,18 +249,18 @@ export default function App() {
           </div>
 
           <div className="drawer-foot">
-            <div style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '0 4px' }}>
+            <div className="user-row" style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '0 4px' }}>
               <Avatar name={user.name} hue={user.avatarHue} />
-              <div style={{ minWidth: 0 }}>
+              <div className="dlabel" style={{ minWidth: 0 }}>
                 <div style={{ fontWeight: 700, fontSize: 13.5, color: '#101A35', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{user.name}</div>
                 <div className="small muted">{user.email}{user.authProvider === 'google' && <span className="chip chip-blue" style={{ marginLeft: 6, fontSize: 10, padding: '2px 8px' }}>Google</span>}</div>
                 <div className="small muted">{ROLE_LABEL[user.role]}{user.classLevel ? ` · Class ${user.classLevel}` : ''}</div>
               </div>
             </div>
-            <button type="button" className="drawer-nav" style={{ marginTop: 10 }} onClick={logout}><Icon n="logout" size={18} /> Log out</button>
+            <button type="button" className="drawer-nav" style={{ marginTop: 10 }} onClick={logout}><Icon n="logout" size={18} /> <span className="dlabel">Log out</span></button>
           </div>
         </aside>
-        {drawerOpen && <div className="drawer-backdrop" onClick={() => setDrawerOpen(false)} />}
+        {panel === 'full' && <div className="drawer-backdrop" onClick={() => setPanel('closed')} />}
         <div className="content-col">
           <div className="main-wrap">{renderPage()}</div>
           <footer style={{ textAlign: 'center', padding: '8px 20px 26px' }} className="muted small">
