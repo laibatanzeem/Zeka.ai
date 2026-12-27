@@ -3,7 +3,7 @@ import { seedDB } from './store';
 import { makeGenerated, makeGeneratedForChapter } from './genquestions';
 import { generatePaper } from './generate';
 import { askTutor, wantsTest } from './ai';
-import { buildTopicGuides, formulaCards } from './knowledge';
+import { allDefinitions, buildTopicGuides, formulaCards } from './knowledge';
 
 describe('test generation from ANY chapter (user-reported gap)', () => {
   const db = seedDB();
@@ -93,5 +93,19 @@ describe('expanded syllabus knowledge ("train it on data")', () => {
     const res = await askTutor(trained, 'What is Zorblax?', { classLevel: 11, subjectId: 'physics', language: 'en' }, true);
     expect(res.text).toContain('Zorblax');
     expect(res.sources.join(' ')).toMatch(/Trained material/);
+  });
+
+  it('topic guides teach with real definitions and formulas, with wide chapter coverage', () => {
+    const guides = buildTopicGuides(db);
+    const fm = guides.find((g) => g.classLevel === 11 && g.subjectId === 'physics' && g.chapterTitle === 'Force and Motion');
+    expect(fm?.body).toContain('Newton');
+    const integ = guides.find((g) => g.classLevel === 12 && g.subjectId === 'mathematics' && g.chapterTitle === 'Integration');
+    expect(integ?.body).toContain('Key formula');
+    const defs = allDefinitions(db);
+    const covered = new Set(defs.map((d) => `${d.subjectId}::${d.chapterTitle}`));
+    const tbSubject = new Map(db.textbooks.map((t) => [t.id, t.subjectId]));
+    const chapters26 = db.chapters.filter((c) => c.textbookId.startsWith('punjab-2026-27-'));
+    const hit = chapters26.filter((c) => covered.has(`${tbSubject.get(c.textbookId)}::${c.title}`)).length;
+    expect(hit).toBeGreaterThanOrEqual(100);
   });
 });
