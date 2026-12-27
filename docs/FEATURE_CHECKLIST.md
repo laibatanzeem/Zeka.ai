@@ -16,7 +16,10 @@ Status key: ✅ working · 🟡 foundation/stub with real behaviour · ⏳ later
 - ✅ Chapter study notes assembled from definitions KB; content search via Tutor retrieval + Admin publishing controls
 
 ## Phase 3 — AI Tutor
-- ✅ Curriculum-aware retrieval (RAG over definitions/chapters/question bank) with displayed sources
+- ✅ Curriculum-aware retrieval (RAG over core + expanded definitions, formula cards, **auto topic guides for all 400+ topics**, chapters, question bank) with displayed sources
+- ✅ **Train Zekâ**: Admin can index all topic guides or paste notes → chunked into the knowledge base, cited as “Trained material”
+- ✅ **Test-from-any-chapter**: paper/chapter-test generation falls back to topic-guide questions (flagged “review”) when the bank is thin — any chapter works
+- ✅ Tutor test intent: “Create a test from Thermodynamics” returns a ready test with answer key
 - ✅ Step-by-step explanations, subject tips, follow-up context per thread, history saved per user
 - ✅ English / Roman Urdu / Urdu interface modes; glossary shows Urdu terms
 - ✅ Low-retrieval honesty (no invented references), confidence labels, report/flag → admin review queue + audit
@@ -58,7 +61,7 @@ Status key: ✅ working · 🟡 foundation/stub with real behaviour · ⏳ later
 ## Cross-cutting
 - ✅ Monetization architecture (§13): subscription & entitlement records, plan toggles, usage limits modelled; no payment gateway yet (by design)
 - ✅ Privacy (§14): private records enforced per-user (tested), AI labelling, reporting, audit log
-- ✅ Tests: 20 frontend (scoring/curriculum/tutor) + 5 backend API tests, all passing
+- ✅ Tests: 28 frontend (scoring/curriculum/tutor/generation/training) + 5 backend API tests, all passing
 - ✅ Docs: README, ARCHITECTURE, this checklist, ADR-001
 
 ## §17 Acceptance criteria — evidence

@@ -180,7 +180,7 @@ function PaperEditor({ paper, setPaper, withKey, setWithKey, onSave, saved, ctx 
         {paper.questions.map((q, i) => (
           <div key={q.questionId + i} className="paper-q">
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-              <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}><span className="chip chip-blue">Q{i + 1}</span><span className="chip">{q.type}</span><span className="chip">{q.chapterTitle}</span><span className="chip chip-violet">{q.difficulty}</span></span>
+              <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}><span className="chip chip-blue">Q{i + 1}</span><span className="chip">{q.type}</span><span className="chip">{q.chapterTitle}</span><span className="chip chip-violet">{q.difficulty}</span>{q.generated && <span className="chip chip-warn" title="Generated from the chapter topic guide — please review before approving">topic-guide · review</span>}</span>
               <span style={{ display: 'flex', gap: 4 }}>
                 <button className="btn btn-ghost btn-sm" onClick={() => move(i, -1)}>↑</button>
                 <button className="btn btn-ghost btn-sm" onClick={() => move(i, 1)}>↓</button>

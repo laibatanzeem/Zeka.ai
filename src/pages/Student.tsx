@@ -6,6 +6,7 @@ import type { Attempt, Question, SubjectId, Topic } from '../lib/types';
 import { uid } from '../lib/store';
 import { askTutor, chapterNotes, SUGGESTED_PROMPTS } from '../lib/ai';
 import { scoreObjective, evaluateTypedAnswer } from '../lib/scoring';
+import { makeGenerated, makeGeneratedForChapter } from '../lib/genquestions';
 
 /* ---------------- Dashboard ---------------- */
 export function StudentDashboard(ctx: AppCtx) {
@@ -173,8 +174,9 @@ export function LearnPage(ctx: AppCtx) {
                     <div className="muted small">{ch.topics.length} topics · {qs} practice questions · {done}/{ch.topics.length} completed</div>
                   </div>
                 </div>
-                <div style={{ display: 'flex', gap: 8 }}>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   <button className="btn btn-ghost btn-sm" onClick={() => setNotesFor(ch.id)}><Icon n="book" size={15} /> Study notes</button>
+                  <button className="btn btn-p btn-sm" onClick={() => ctx.go('practice', ch.id)}>📝 Chapter test</button>
                   <button className="btn btn-ghost btn-sm" onClick={() => ctx.go('tutor')}>Ask tutor</button>
                   <button className="btn btn-ghost btn-sm" onClick={() => setOpenCh(open ? undefined : ch.id)}>{open ? 'Hide topics' : 'Topics'} <Icon n="chev" size={15} /></button>
                 </div>
@@ -259,6 +261,11 @@ export function TutorPage(ctx: AppCtx) {
         <span style={{ alignSelf: 'center' }} className="muted small">Class</span>
         {[9, 10, 11, 12].map((c) => <button key={c} className={`tab ${ctx.contextClass === c ? 'active' : ''}`} onClick={() => ctx.setContextClass(c)}>{c}</button>)}
       </div>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+        <button className="btn btn-p btn-sm" onClick={() => send(`Create a practice test from ${subjectName(subject)} Class ${ctx.contextClass}`)}><Icon n="clip" size={15} /> 📝 Create a test from this subject</button>
+        <button className="btn btn-ghost btn-sm" onClick={() => send(`Explain the most important topic of ${subjectName(subject)} Class ${ctx.contextClass} with an example`)}>Explain a key topic</button>
+        <button className="btn btn-ghost btn-sm" onClick={() => send(`Give me the formula sheet for ${subjectName(subject)} Class ${ctx.contextClass}`)}>Formula sheet</button>
+      </div>
 
       <div className="card" style={{ minHeight: 380, padding: 20, display: 'flex', flexDirection: 'column' }}>
         {messages.length === 0 && !busy && (
@@ -313,6 +320,22 @@ export function PracticePage(ctx: AppCtx) {
   const [result, setResult] = useState<{ ok: boolean | null; feedback: string; points: number } | null>(null);
   const [seconds, setSeconds] = useState(0);
   const [timed, setTimed] = useState(false);
+  const [poolChapter, setPoolChapter] = useState<string | undefined>(undefined);
+
+  // Arriving from Learn → "Chapter test": build that chapter's test immediately
+  // (bank questions first, topic-guide generation fills any gaps — any chapter works).
+  React.useEffect(() => {
+    if (!ctx.param || pool) return;
+    const ch = db.chapters.find((c) => c.id === ctx.param);
+    if (!ch) return;
+    const tb = db.textbooks.find((t) => t.id === ch.textbookId);
+    if (!tb) return;
+    const bank = db.questions.filter((q) => q.chapterId === ch.id || (q.chapterTitle === ch.title && q.subjectId === tb.subjectId && q.classLevel === tb.classLevel));
+    const generated = makeGeneratedForChapter(db, tb.classLevel, tb.subjectId, ch.title, { mcq: 5, short: 2, numerical: 1, conceptual: 1, long: 1 });
+    const merged = [...bank, ...generated.map((g) => ({ ...g, chapterId: ch.id }))].sort(() => Math.random() - 0.5).slice(0, 10);
+    if (merged.length) { setPool(merged); setPoolChapter(ch.title); setIdx(0); setSel(''); setTyped(''); setResult(null); ctx.toast(`Chapter test ready: “${ch.title}” (${merged.length} questions).`); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   React.useEffect(() => {
     if (!pool || !timed || result) return;
@@ -324,7 +347,22 @@ export function PracticePage(ctx: AppCtx) {
     let qs = db.questions.filter((q) => q.classLevel === cls && q.subjectId === subject);
     if (mode === 'mcq') qs = qs.filter((q) => q.type === 'mcq');
     if (mode === 'typed') qs = qs.filter((q) => q.type !== 'mcq');
-    setPool([...qs].sort(() => Math.random() - 0.5).slice(0, 8));
+    qs = [...qs].sort(() => Math.random() - 0.5).slice(0, 8);
+    // Topic-guide generation fills the test when this class/subject bank is thin.
+    if (qs.length < 6) {
+      const need = 8 - qs.length;
+      const gen = mode === 'typed'
+        ? makeGenerated(db, { classLevel: cls, subjectId: subject, chapterTitles: [], type: 'short', count: need })
+        : mode === 'mcq'
+          ? makeGenerated(db, { classLevel: cls, subjectId: subject, chapterTitles: [], type: 'mcq', count: need })
+          : [
+              ...makeGenerated(db, { classLevel: cls, subjectId: subject, chapterTitles: [], type: 'mcq', count: Math.ceil(need / 2) }),
+              ...makeGenerated(db, { classLevel: cls, subjectId: subject, chapterTitles: [], type: 'conceptual', count: Math.floor(need / 2) }),
+            ];
+      qs = [...qs, ...gen];
+    }
+    setPool(qs);
+    setPoolChapter(undefined);
     setIdx(0); setSel(''); setTyped(''); setResult(null); setSeconds(0);
   };
 

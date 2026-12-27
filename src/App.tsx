@@ -151,7 +151,10 @@ export default function App() {
         </button>
       ))}
       <div className="side-foot">
-        <img src="/assets/logo-reverse.jpg" alt="Zekâ reversed logo" style={{ width: '100%', borderRadius: 12, marginBottom: 12 }} />
+        <div style={{ background: 'rgba(255,255,255,.06)', border: '1px solid rgba(255,255,255,.1)', borderRadius: 14, padding: '12px 14px', marginBottom: 14 }}>
+          <div style={{ fontWeight: 800, fontSize: 13, color: '#fff' }}>Online + Offline AI</div>
+          <div className="small" style={{ color: '#93A5CF', lineHeight: 1.5, marginTop: 3 }}>Downloaded packs and the on-device tutor keep working without internet.</div>
+        </div>
         <div style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '0 4px' }}>
           <Avatar name={user.name} hue={user.avatarHue} />
           <div style={{ minWidth: 0 }}>

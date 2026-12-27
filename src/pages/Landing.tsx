@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Icon, Logo, ZMark } from '../components/ui';
 import type { DB, Role, User } from '../lib/types';
 import { hashPassword, uid } from '../lib/store';
+import { SUBJECTS } from '../lib/curriculum';
 
 interface Props {
   db: DB;
@@ -22,6 +23,13 @@ const ECO = [
   { icon: 'present', title: 'Zekâ Teach', body: 'Lesson planning, paper creation, answer checking and classroom tools.' },
   { icon: 'building', title: 'Zekâ Schools', body: 'School administration, student records, teachers and analytics.' },
   { icon: 'brain', title: 'Zekâ Intelligence', body: 'Online AI, offline AI, educational knowledge and intelligent assessment.' },
+];
+
+const PERKS = [
+  'Every textbook topic explained — tutor trained on the full Classes 9–12 syllabus',
+  'Create a test from any chapter in seconds — edit, approve, export DOCX/PDF',
+  'Works offline: downloaded packs + on-device tutor, syncs when you reconnect',
+  'English, Urdu & Roman Urdu · Punjab Board first, more boards next',
 ];
 
 export default function Landing({ db, onLogin, onRegister, toast }: Props) {
@@ -53,28 +61,56 @@ export default function Landing({ db, onLogin, onRegister, toast }: Props) {
     onRegister(u);
   };
 
+  const quickDemo = (em: string) => { setEmail(em); setPassword('demo1234'); setMode('login'); setErr(''); };
+
   return (
     <div>
-      <header style={{ background: '#fff', borderBottom: '1px solid #E4E8F2', padding: '14px 34px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-        <Logo compact />
-        <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+      <header style={{ background: '#fff', borderBottom: '1px solid #E4E8F2', padding: '12px 30px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, position: 'sticky', top: 0, zIndex: 30 }}>
+        <Logo />
+        <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
           <span className="chip chip-blue">Punjab Board · Classes 9–12</span>
           <span className="chip">English · اردو · Roman Urdu</span>
-          <img src="/assets/logo-z.jpg" alt="Zekâ Z symbol" style={{ width: 34, height: 34, borderRadius: 9, objectFit: 'cover' }} />
+          <a className="btn btn-p btn-sm" href="#demos">Try a demo</a>
         </div>
       </header>
 
-      <div style={{ maxWidth: 1160, margin: '0 auto', padding: '44px 22px 10px' }}>
-        <div style={{ textAlign: 'center', marginBottom: 34 }}>
-          <h1 style={{ fontSize: 40, margin: '0 0 6px' }}><span className="grad-text">Zekâ AI</span></h1>
-          <p style={{ letterSpacing: '0.16em', fontWeight: 650, color: '#66708A', fontSize: 13, margin: 0 }}>ONE CONNECTED EDUCATION ECOSYSTEM</p>
-          <p style={{ color: '#66708A', maxWidth: 680, margin: '16px auto 0', lineHeight: 1.65, fontSize: 16 }}>
-            One platform for students, teachers and schools — curriculum-aligned AI tutoring, true textbook structure,
-            an examination &amp; practice lab, teacher paper generation, and offline learning that keeps working without internet.
-          </p>
+      <div style={{ maxWidth: 1160, margin: '0 auto', padding: '30px 22px 10px' }}>
+        {/* Hero */}
+        <div className="hero-dark" style={{ marginBottom: 20 }}>
+          <div style={{ position: 'relative', zIndex: 1, display: 'grid', gridTemplateColumns: '1.2fr .8fr', gap: 26, alignItems: 'center' }} className="hero-grid">
+            <div>
+              <span className="chip" style={{ background: 'rgba(255,255,255,.14)', color: '#fff' }}>ONE CONNECTED EDUCATION ECOSYSTEM</span>
+              <h1 style={{ fontSize: 38, lineHeight: 1.15, margin: '16px 0 10px' }}>Assalam-o-Alaikum.<br />Meet <span style={{ background: 'linear-gradient(92deg,#8FA8FF,#B79CFF)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Zekâ AI</span></h1>
+              <p style={{ color: '#C3CFEF', lineHeight: 1.65, fontSize: 16, margin: '0 0 18px', maxWidth: 540 }}>
+                One platform for students, teachers and schools — curriculum-aligned AI tutoring trained on the
+                full Punjab Board syllabus, chapter tests on demand, teacher paper generation, and offline learning.
+              </p>
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                <a className="btn btn-p" href="#demos"><Icon n="spark" size={17} /> Explore demo accounts</a>
+                <button className="btn" style={{ background: 'rgba(255,255,255,.12)', color: '#fff' }} onClick={() => quickDemo('student@zeka.ai')}><Icon n="grad" size={17} /> I'm a student</button>
+                <button className="btn" style={{ background: 'rgba(255,255,255,.12)', color: '#fff' }} onClick={() => quickDemo('teacher@zeka.ai')}><Icon n="present" size={17} /> I'm a teacher</button>
+              </div>
+              <div style={{ display: 'flex', gap: 18, marginTop: 22, flexWrap: 'wrap' }}>
+                {[['4', 'classes (9–12)'], ['6', 'subjects'], ['150+', 'chapters & guides'], ['Offline', 'ready']].map(([n, l]) => (
+                  <div key={l}><div style={{ fontSize: 22, fontWeight: 800 }}>{n}</div><div style={{ fontSize: 12, color: '#93A5CF' }}>{l}</div></div>
+                ))}
+              </div>
+            </div>
+            <div style={{ background: '#fff', borderRadius: 20, padding: 22, boxShadow: '0 18px 44px rgba(0,0,0,.35)' }}>
+              <img src="/assets/logo-primary.jpg" alt="Zekâ AI primary logo" style={{ width: '100%', borderRadius: 8 }} />
+              <div style={{ display: 'grid', gap: 8, marginTop: 16 }}>
+                {PERKS.map((p) => (
+                  <div key={p} style={{ display: 'flex', gap: 9, fontSize: 13.5, lineHeight: 1.5, color: '#101A35' }}>
+                    <span style={{ color: '#4169F5', flex: '0 0 auto', marginTop: 1 }}><Icon n="ok" size={16} /></span><span>{p}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div className="grid g2" style={{ marginBottom: 18 }}>
+        {/* Ecosystem cards */}
+        <div className="grid g4" style={{ marginBottom: 18 }}>
           {ECO.map((c) => (
             <div key={c.title} className="eco-card">
               <div className="ic"><Icon n={c.icon} size={26} /></div>
@@ -83,27 +119,40 @@ export default function Landing({ db, onLogin, onRegister, toast }: Props) {
           ))}
         </div>
 
-        <div className="grid" style={{ gridTemplateColumns: '1.15fr 0.85fr', alignItems: 'start' }}>
+        {/* Subjects strip */}
+        <div className="card card-pad" style={{ marginBottom: 18 }}>
+          <b>Six subjects, Classes 9–12 — every topic taught and testable</b>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 12 }}>
+            {SUBJECTS.map((s) => (
+              <button key={s.id} className="chip" style={{ padding: '9px 15px', cursor: 'pointer', border: 0, fontSize: 13.5 }}
+                onClick={() => { quickDemo('student@zeka.ai'); toast(`${s.name} is waiting inside — log in as the student demo to open it.`); }}>
+                <span style={{ color: s.hue, display: 'inline-flex' }}><Icon n={s.icon} size={16} /></span> {s.name}
+              </button>
+            ))}
+          </div>
+          <img src="/assets/ecosystem.jpg" alt="Zekâ AI ecosystem — Learn, Teach, Schools, Intelligence" style={{ width: '100%', borderRadius: 14, marginTop: 16, border: '1px solid #E4E8F2' }} />
+        </div>
+
+        {/* Demos + auth */}
+        <div id="demos" className="grid" style={{ gridTemplateColumns: '1.15fr 0.85fr', alignItems: 'start', scrollMarginTop: 90 }}>
           <div className="card card-pad">
             <h3 style={{ marginTop: 0 }}>Explore a demo account</h3>
             <p className="muted small" style={{ marginTop: -6 }}>Password for every demo account: <span className="kbd">demo1234</span> — each role opens a different workspace with its own permissions.</p>
             <div style={{ display: 'grid', gap: 10, marginTop: 14 }}>
               {DEMOS.map((d) => (
-                <button key={d.email} className="btn btn-ghost" style={{ justifyContent: 'space-between', width: '100%', padding: '13px 16px' }} onClick={() => { setEmail(d.email); setPassword('demo1234'); setMode('login'); toast(`Demo ${d.role.replace('_', ' ')} filled — press “Log in”.`); }}>
+                <button key={d.email} className="btn btn-ghost" style={{ justifyContent: 'space-between', width: '100%', padding: '13px 16px' }} onClick={() => { quickDemo(d.email); toast(`Demo ${d.role.replace('_', ' ')} filled — press “Log in”.`); }}>
                   <span style={{ textAlign: 'left' }}><b>{d.label}</b><br /><span className="muted small">{d.desc}</span></span>
                   <Icon n="chev" size={18} />
                 </button>
               ))}
             </div>
             <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginTop: 20, background: '#F7F8FC', border: '1px solid #E4E8F2', borderRadius: 14, padding: 14 }}>
-              <ZMark size={40} />
+              <ZMark size={46} />
               <p className="small muted" style={{ margin: 0, lineHeight: 1.55 }}>
-                <b style={{ color: '#101A35' }}>Built to the Master PRD v1.0:</b> modular architecture, provider-independent AI,
-                RAG-grounded tutoring with honest uncertainty, typed-answer rubric evaluation, offline packs &amp; sync,
-                role-based access, and teacher-supervised marking — handwriting recognition is a later, validated phase.
+                <b style={{ color: '#101A35' }}>Trained on your syllabus:</b> 400+ topic guides, formula cards for every subject,
+                and a question bank — plus Admin → Training lets you teach Zekâ your own notes. Answers always cite their source.
               </p>
             </div>
-            <img src="/assets/logo-primary.jpg" alt="Zekâ primary logo" style={{ width: '100%', borderRadius: 14, marginTop: 16, border: '1px solid #E4E8F2' }} />
           </div>
 
           <div className="card card-pad">

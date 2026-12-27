@@ -5,6 +5,7 @@
 import type { DB, LessonPlan, Paper, SubjectId } from './types';
 import { subjectName } from './curriculum';
 import { uid } from './store';
+import { makeGenerated } from './genquestions';
 
 export interface PaperSpec {
   classLevel: number;
@@ -41,9 +42,25 @@ export function generatePaper(db: DB, ownerId: string, spec: PaperSpec): Paper {
   pushFrom(byType('conceptual'), spec.counts.conceptual);
   pushFrom(byType('short'), spec.counts.short);
   pushFrom(byType('long'), spec.counts.long);
-  // Top up with any remaining types so the requested paper size is honoured when the bank allows.
+  // Fallback: generate from the selected chapters' topics/formulas so ANY chapter can
+  // become a test, even when the approved bank has no item of the requested type there.
   const wanted = Object.values(spec.counts).reduce((a, b) => a + b, 0);
+  (Object.keys(spec.counts) as (keyof typeof spec.counts)[]).forEach((type) => {
+    const have = chosen.filter((c) => c.type === type).length;
+    const deficit = spec.counts[type] - have;
+    if (deficit <= 0) return;
+    const generated = makeGenerated(db, { classLevel: spec.classLevel, subjectId: spec.subjectId, chapterTitles: spec.chapterTitles, type, count: deficit });
+    for (const q of generated) {
+      if (chosen.some((c) => c.text === q.text)) continue;
+      chosen.push({ questionId: q.id, text: q.text, type: q.type, marks: q.marks, difficulty: q.difficulty, chapterTitle: q.chapterTitle, answer: q.answer, explanation: q.explanation, rubric: q.rubric, generated: true });
+    }
+  });
+  // Final top-up with any remaining bank items / generated MCQs so requested size is honoured.
   if (chosen.length < wanted) pushFrom(pool, wanted - chosen.length);
+  if (chosen.length < wanted) {
+    const extra = makeGenerated(db, { classLevel: spec.classLevel, subjectId: spec.subjectId, chapterTitles: spec.chapterTitles, type: 'mcq', count: wanted - chosen.length });
+    for (const q of extra) chosen.push({ questionId: q.id, text: q.text, type: q.type, marks: q.marks, difficulty: q.difficulty, chapterTitle: q.chapterTitle, answer: q.answer, explanation: q.explanation, rubric: q.rubric, generated: true });
+  }
 
   const total = chosen.reduce((s, q) => s + q.marks, 0);
   const kindLabel = spec.kind === 'exam' ? 'Examination Paper' : spec.kind === 'worksheet' ? 'Worksheet' : spec.kind === 'assignment' ? 'Assignment' : 'Class Test';

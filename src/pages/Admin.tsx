@@ -4,6 +4,7 @@ import type { AppCtx } from '../lib/context';
 import { SUBJECTS, subjectName } from '../lib/curriculum';
 import type { SubjectId } from '../lib/types';
 import { uid } from '../lib/store';
+import { buildTopicGuides, formulaCards } from '../lib/knowledge';
 
 export function AdminPage(ctx: AppCtx) {
   const { db, user } = ctx;
@@ -24,6 +25,44 @@ export function AdminPage(ctx: AppCtx) {
     ctx.update((d) => d.chapters.push({ id: uid(), textbookId: tb.id, number: d.chapters.filter((c) => c.textbookId === tb.id).length + 1, title: newChapter.trim(), topics: [], published: true }), 'Chapter added to the curriculum.');
     setNewChapter('');
   };
+  const [trainText, setTrainText] = useState('');
+  const [trainTitle, setTrainTitle] = useState('');
+  const [trainSubject, setTrainSubject] = useState<SubjectId>('physics');
+  const totalTopics = db.chapters.reduce((s, c) => s + c.topics.length, 0);
+  const uploadedCount = db.definitions.filter((d) => d.source === 'upload').length;
+  const guideCount = db.definitions.filter((d) => d.source === 'topic-guide').length;
+
+  const materialiseGuides = () => {
+    const guides = buildTopicGuides(db);
+    const missing = guides.filter((g) => !db.definitions.some((d) => d.source === 'topic-guide' && d.term === g.term && d.subjectId === g.subjectId));
+    ctx.update((d) => {
+      for (const g of guides) {
+        if (!d.definitions.some((x) => x.source === 'topic-guide' && x.term === g.term && x.subjectId === g.subjectId)) {
+          d.definitions.push({ term: g.term, urdu: '', definition: g.body, subjectId: g.subjectId, chapterTitle: g.chapterTitle, source: 'topic-guide' });
+        }
+      }
+      d.audit.push({ id: uid(), actorId: user.id, action: 'train_topic_guides', detail: `Indexed ${missing.length} topic guides into the tutor knowledge base.`, createdAt: new Date().toISOString() });
+    }, missing.length ? `Trained: ${missing.length} topic guides added — the tutor can now explain every topic.` : 'All topic guides were already indexed.');
+  };
+
+  const trainFromText = () => {
+    const title = trainTitle.trim() || 'My notes';
+    const chunks: { term: string; body: string }[] = [];
+    let heading = title;
+    for (const para of trainText.split(/\n{2,}/).map((s) => s.trim()).filter(Boolean)) {
+      const lines = para.split('\n').map((s) => s.trim()).filter(Boolean);
+      if (lines[0]?.startsWith('#')) { heading = lines[0].replace(/^#+\s*/, ''); const rest = lines.slice(1).join(' '); if (rest.length > 40) chunks.push({ term: heading, body: rest }); continue; }
+      const body = para.replace(/\s+/g, ' ');
+      if (body.length > 50) chunks.push({ term: heading === title ? `${title} — part ${chunks.length + 1}` : heading, body: body.slice(0, 1200) });
+    }
+    if (!chunks.length) { ctx.toast('Paste at least ~50 characters of notes (use blank lines between paragraphs).'); return; }
+    ctx.update((d) => {
+      for (const c of chunks) d.definitions.push({ term: c.term, urdu: '', definition: c.body, subjectId: trainSubject, chapterTitle: title, source: 'upload' });
+      d.audit.push({ id: uid(), actorId: user.id, action: 'train_upload', detail: `“${title}” (${subjectName(trainSubject)}) split into ${chunks.length} knowledge chunks.`, createdAt: new Date().toISOString() });
+    }, `Trained on “${title}”: ${chunks.length} chunks added — ask the tutor about them now.`);
+    setTrainText(''); setTrainTitle('');
+  };
+
   const addTopic = () => {
     if (!newTopic.trim() || !targetChapter) { ctx.toast('Choose a chapter and write a topic title.'); return; }
     ctx.update((d) => { const ch = d.chapters.find((c) => c.id === targetChapter)!; ch.topics.push({ id: uid(), title: newTopic.trim(), outcomes: [`Explain ${newTopic.trim().toLowerCase()}.`, `Answer board-style questions on ${newTopic.trim().toLowerCase()}.`], minutes: 30 }); }, 'Topic added.');
@@ -40,7 +79,7 @@ export function AdminPage(ctx: AppCtx) {
         <Stat icon="flag" label="Flagged AI answers" value={flagged.length} sub="Awaiting content review" color="#d97706" />
       </div>
       <div className="tabs">
-        {([['overview', 'Overview'], ['users', 'Users'], ['curriculum', 'Curriculum'], ['ai', 'AI & safety'], ['billing', 'Subscriptions']] as const).map(([k, l]) =>
+        {([['overview', 'Overview'], ['users', 'Users'], ['curriculum', 'Curriculum'], ['ai', 'AI, Training & Safety'], ['billing', 'Subscriptions']] as const).map(([k, l]) =>
           <button key={k} className={`tab ${tab === k ? 'active' : ''}`} onClick={() => setTab(k)}>{l}</button>)}
       </div>
 
@@ -129,6 +168,29 @@ export function AdminPage(ctx: AppCtx) {
               <span className="chip chip-good"><Icon n="ok" size={13} /> Local knowledge engine: active (offline-safe)</span>
               <span className="chip chip-warn">Cloud: set VITE_API_URL + backend keys to enable</span>
             </div>
+          </div>
+          <div className="card card-pad" style={{ gridColumn: '1 / -1' }}>
+            <b><Icon n="brain" size={17} /> Train Zekâ on data</b>
+            <p className="muted small" style={{ lineHeight: 1.6, margin: '6px 0 12px' }}>
+              The tutor retrieves from the stored knowledge entries below ({guideCount} auto topic-guides, {uploadedCount} from uploads),
+              plus {formulaCards().length} formula cards, {totalTopics} topic guides across {db.chapters.length} chapters and {db.questions.length} bank questions.
+              Index every topic guide, or paste your own notes — Zekâ learns them instantly and cites them as “Trained material”.
+            </p>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 16 }}>
+              <button className="btn btn-p btn-sm" onClick={materialiseGuides}><Icon n="db" size={15} /> Index all {totalTopics} topic guides</button>
+              <span className="chip chip-good">{guideCount} guides stored</span>
+              <span className="chip">{uploadedCount} uploaded chunks</span>
+            </div>
+            <label className="flabel">Teach Zekâ from your notes — paste text (blank line = new chunk, lines starting with # = headings)</label>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
+              <input className="input" style={{ flex: '1 1 220px' }} placeholder="Notes title, e.g. My Physics Revision" value={trainTitle} onChange={(e) => setTrainTitle(e.target.value)} />
+              <select className="input" style={{ width: 190 }} value={trainSubject} onChange={(e) => setTrainSubject(e.target.value as SubjectId)}>
+                {SUBJECTS.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </select>
+            </div>
+            <textarea className="input" rows={6} value={trainText} onChange={(e) => setTrainText(e.target.value)} placeholder={"# Force and Momentum\nForce is … (write the concept in your own words)\n\n# Friction\nFriction is …"} />
+            <button className="btn btn-navy btn-sm" style={{ marginTop: 10 }} onClick={trainFromText}><Icon n="spark" size={15} /> Train Zekâ on this text</button>
+            <p className="muted small" style={{ marginTop: 10, lineHeight: 1.6 }}>Only upload material you have the right to use (PRD §8.3). Uploaded chunks are stored in this workspace's database, retrieved by the tutor, and never published or used to train external models.</p>
           </div>
           <div className="card card-pad">
             <b>Flagged tutor responses</b>

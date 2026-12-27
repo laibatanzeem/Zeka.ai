@@ -79,6 +79,8 @@ export interface Definition {
   subjectId: SubjectId;
   chapterTitle: string;
   example?: string;
+  /** provenance: hand-authored curriculum, auto topic-guide, or admin-uploaded training text */
+  source?: 'curriculum' | 'topic-guide' | 'upload';
 }
 
 export type QuestionType = 'mcq' | 'short' | 'long' | 'numerical' | 'conceptual';
@@ -136,6 +138,8 @@ export interface PaperQuestion {
   answer: string;
   explanation: string;
   rubric: string[];
+  /** true when generated from the topic guide (teacher must review before use) */
+  generated?: boolean;
 }
 
 export interface Paper {

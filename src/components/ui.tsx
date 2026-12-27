@@ -23,34 +23,34 @@ export const Icon = ({ n, size = 20, color }: { n: string; size?: number; color?
   return <C size={size} color={color} />;
 };
 
-/** Zekâ geometric Z mark — recreated from the supplied brand artwork (SVG, scalable). */
-export function ZMark({ size = 44, light = false }: { size?: number; light?: boolean }) {
-  const blue = light ? '#FFFFFF' : '#4169F5';
-  const violet = light ? '#FFFFFF' : '#7657E8';
-  const navy = light ? '#FFFFFF' : '#101A35';
+/** Zekâ Z symbol — uses the supplied brand artwork directly (the earlier hand-drawn
+ *  SVG looked "fused"/mushy at small sizes; the real artwork stays crisp). */
+export function ZMark({ size = 44 }: { size?: number; light?: boolean }) {
   return (
-    <svg className="logo-mark" width={size} height={size} viewBox="0 0 300 300" role="img" aria-label="Zekâ logo">
-      <polygon points="85,68 218,68 248,116 55,116" fill={blue} />
-      <polygon points="218,68 248,116 178,218 138,218" fill={violet} />
-      <polygon points="128,138 174,138 102,252 66,212" fill={navy} />
-      <polygon points="102,252 248,252 280,216 134,216" fill={violet} />
-    </svg>
+    <img className="logo-mark" src="/assets/logo-z.jpg" alt="Zekâ Z symbol" width={size} height={size}
+      style={{ width: size, height: size, objectFit: 'cover', borderRadius: Math.max(6, size * 0.22), display: 'inline-block' }} />
   );
 }
 
+/** Full lockup from supplied artwork: primary (colour on white) / reverse (white on navy). */
 export function Logo({ light = false, compact = false }: { light?: boolean; compact?: boolean }) {
-  return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 12 }}>
-      <ZMark size={compact ? 34 : 46} light={light} />
-      {!compact && (
+  if (compact) {
+    return (
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+        <ZMark size={40} />
         <span style={{ lineHeight: 1.05 }}>
-          <span style={{ display: 'block', fontSize: compact ? 20 : 26, fontWeight: 800, letterSpacing: '-0.01em', color: light ? '#fff' : '#101A35' }}>
-            Zek<span style={{ color: light ? '#fff' : undefined }}>â</span>
-          </span>
-          <span style={{ display: 'block', fontSize: 9.5, fontWeight: 700, letterSpacing: '0.14em', color: light ? '#AEBCE0' : '#66708A' }}>AI EDUCATION ECOSYSTEM</span>
+          <span style={{ display: 'block', fontSize: 21, fontWeight: 800, color: '#101A35' }}>Zekâ</span>
+          <span style={{ display: 'block', fontSize: 8.5, fontWeight: 700, letterSpacing: '0.14em', color: '#66708A' }}>AI EDUCATION ECOSYSTEM</span>
         </span>
-      )}
-    </span>
+      </span>
+    );
+  }
+  return light ? (
+    <img src="/assets/logo-reverse.jpg" alt="Zekâ AI — AI Education Ecosystem"
+      style={{ height: 62, width: 'auto', maxWidth: 225, objectFit: 'contain', borderRadius: 12, display: 'block' }} />
+  ) : (
+    <img src="/assets/logo-primary.jpg" alt="Zekâ AI — AI Education Ecosystem"
+      style={{ height: 54, width: 'auto', maxWidth: 300, objectFit: 'contain', display: 'block' }} />
   );
 }
 
