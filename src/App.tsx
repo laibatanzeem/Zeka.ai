@@ -62,7 +62,17 @@ export default function App() {
     const on = () => setBrowserOnline(true);
     const off = () => setBrowserOnline(false);
     window.addEventListener('online', on); window.addEventListener('offline', off);
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js?v=3').catch(() => {});
+    if ('serviceWorker' in navigator) {
+      const previewHost = location.port === '5173' || location.hostname.endsWith('.e2b.app');
+      if (previewHost) {
+        // Live preview must never be served by a stale service worker: evict any registration
+        // and clear all caches so this tab can never revert to an old cached shell.
+        navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister())).catch(() => {});
+        if ('caches' in window) caches.keys().then((ks) => ks.forEach((k) => caches.delete(k))).catch(() => {});
+      } else {
+        navigator.serviceWorker.register('/sw.js?v=3').catch(() => {});
+      }
+    }
     return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
   }, []);
 
