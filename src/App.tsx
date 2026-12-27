@@ -3,6 +3,7 @@ import Landing from './pages/Landing';
 import { LearnPage, OfflinePage, PracticePage, ProgressPage, StudentDashboard, TutorPage } from './pages/Student';
 import { EvaluatePage, LessonPage, PaperPage, TeacherDashboard } from './pages/Teacher';
 import { SchoolPage } from './pages/SchoolAdmin';
+import ScanLearnPage from './pages/ScanLearn';
 import { AdminPage } from './pages/Admin';
 import { Avatar, Icon, Logo } from './components/ui';
 import type { AppCtx } from './lib/context';
@@ -17,6 +18,7 @@ const NAV: NavItem[] = [
   { id: 'learn', label: 'Zekâ Learn', icon: 'book', roles: ['student'] },
   { id: 'tutor', label: 'AI Tutor', icon: 'chat', roles: ['student', 'teacher'] },
   { id: 'practice', label: 'Practice Lab', icon: 'clip', roles: ['student'] },
+  { id: 'scan', label: 'Scan & Learn', icon: 'present', roles: ['student', 'teacher'] },
   { id: 'progress', label: 'My Progress', icon: 'trend', roles: ['student'] },
   { id: 'offline', label: 'Offline Library', icon: 'download', roles: ['student', 'teacher'] },
   { id: 'lesson', label: 'Lesson Planner', icon: 'pen', roles: ['teacher'] },
@@ -125,6 +127,7 @@ export default function App() {
       case 'learn': return <LearnPage {...ctx} />;
       case 'tutor': return <TutorPage {...ctx} />;
       case 'practice': return <PracticePage {...ctx} />;
+      case 'scan': return <ScanLearnPage {...ctx} />;
       case 'progress': return <ProgressPage {...ctx} />;
       case 'offline': return <OfflinePage {...ctx} />;
       case 'lesson': return <LessonPage {...ctx} />;

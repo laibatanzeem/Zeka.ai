@@ -326,6 +326,12 @@ export function PracticePage(ctx: AppCtx) {
   // (bank questions first, topic-guide generation fills any gaps — any chapter works).
   React.useEffect(() => {
     if (!ctx.param || pool) return;
+    if (ctx.param.startsWith('upload:')) {
+      const docTitle = ctx.param.slice('upload:'.length);
+      const qs = db.questions.filter((q) => q.chapterTitle === `Uploaded: ${docTitle}`.slice(0, 90) || q.chapterTitle.includes(docTitle));
+      if (qs.length) { setPool(qs.slice(0, 15)); setPoolChapter(`Uploaded: ${docTitle}`); setIdx(0); setSel(''); setTyped(''); setResult(null); ctx.toast(`Test from your notes ready (${qs.length} questions).`); }
+      return;
+    }
     const ch = db.chapters.find((c) => c.id === ctx.param);
     if (!ch) return;
     const tb = db.textbooks.find((t) => t.id === ch.textbookId);

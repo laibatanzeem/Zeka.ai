@@ -5,6 +5,7 @@ import { SUBJECTS, subjectName } from '../lib/curriculum';
 import type { SubjectId } from '../lib/types';
 import { uid } from '../lib/store';
 import { buildTopicGuides, formulaCards } from '../lib/knowledge';
+import { parseCurriculumText } from '../lib/studyUpload';
 
 export function AdminPage(ctx: AppCtx) {
   const { db, user } = ctx;
@@ -28,6 +29,33 @@ export function AdminPage(ctx: AppCtx) {
   const [trainText, setTrainText] = useState('');
   const [trainTitle, setTrainTitle] = useState('');
   const [trainSubject, setTrainSubject] = useState<SubjectId>('physics');
+  const [impClass, setImpClass] = useState(11);
+  const [impSubject, setImpSubject] = useState<SubjectId>('physics');
+  const [impText, setImpText] = useState('');
+  const importCurriculum = () => {
+    const parsed = parseCurriculumText(impText);
+    if (!parsed.length) { ctx.toast('Paste syllabus lines first — one chapter per line.'); return; }
+    const tb = db.textbooks.find((t) => t.classLevel === impClass && t.subjectId === impSubject);
+    if (!tb) { ctx.toast('No textbook found for that class/subject.'); return; }
+    ctx.update((d) => {
+      let n = d.chapters.filter((c) => c.textbookId === tb.id).length;
+      let added = 0;
+      for (const ch of parsed) {
+        if (d.chapters.some((x) => x.textbookId === tb.id && x.title.toLowerCase() === ch.title.toLowerCase())) continue;
+        n++; added++;
+        d.chapters.push({
+          id: uid(), textbookId: tb.id, number: n, title: ch.title, published: true,
+          topics: (ch.topics.length ? ch.topics : [ch.title]).map((t) => ({
+            id: uid(), title: t, minutes: 30,
+            outcomes: [`Explain ${t.toLowerCase()} with an example.`, `Answer board-style questions on ${t.toLowerCase()}.`],
+          })),
+        });
+      }
+      d.audit.push({ id: uid(), actorId: user.id, action: 'official_curriculum_import', detail: `Imported ${added} chapters into ${subjectName(impSubject)} Class ${impClass} from official syllabus text.`, createdAt: new Date().toISOString() });
+    }, `Imported chapters into ${subjectName(impSubject)} Class ${impClass} — tutor guides, chapter tests & paper generation now cover them.`);
+    setImpText('');
+  };
+
   const totalTopics = db.chapters.reduce((s, c) => s + c.topics.length, 0);
   const uploadedCount = db.definitions.filter((d) => d.source === 'upload').length;
   const guideCount = db.definitions.filter((d) => d.source === 'topic-guide').length;
@@ -191,6 +219,28 @@ export function AdminPage(ctx: AppCtx) {
             <textarea className="input" rows={6} value={trainText} onChange={(e) => setTrainText(e.target.value)} placeholder={"# Force and Momentum\nForce is … (write the concept in your own words)\n\n# Friction\nFriction is …"} />
             <button className="btn btn-navy btn-sm" style={{ marginTop: 10 }} onClick={trainFromText}><Icon n="spark" size={15} /> Train Zekâ on this text</button>
             <p className="muted small" style={{ marginTop: 10, lineHeight: 1.6 }}>Only upload material you have the right to use (PRD §8.3). Uploaded chunks are stored in this workspace's database, retrieved by the tutor, and never published or used to train external models.</p>
+          </div>
+          <div className="card card-pad" style={{ gridColumn: '1 / -1' }}>
+            <b><Icon n="book" size={17} /> Train from the original books — PECTAA / Punjab Textbook Board</b>
+            <p className="muted small" style={{ lineHeight: 1.6, margin: '6px 0 10px' }}>
+              Official Punjab curriculum and textbooks are published by <b style={{ color: '#101A35' }}>PECTAA</b> (Punjab Education Curriculum, Training & Assessment Authority)
+              and the <b style={{ color: '#101A35' }}>Punjab Textbook Board</b>. Download the original book / scheme of studies there, then
+              (a) students scan its pages in <b style={{ color: '#101A35' }}>Scan & Learn</b> (camera/upload → OCR → lesson + test), or
+              (b) paste the official chapter list below to import the structure — Zekâ instantly builds topic guides, chapter tests and paper-generator coverage for it.
+            </p>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
+              <a className="btn btn-ghost btn-sm" href="https://pectaa.punjab.gov.pk" target="_blank" rel="noreferrer"><Icon n="chev" size={14} /> pectaa.punjab.gov.pk — curriculum & schemes</a>
+              <a className="btn btn-ghost btn-sm" href="https://ptb.punjab.gov.pk" target="_blank" rel="noreferrer"><Icon n="chev" size={14} /> ptb.punjab.gov.pk — original textbooks</a>
+            </div>
+            <label className="flabel">Import official syllabus — one chapter per line: <span className="kbd">Chapter title | topic1; topic2; topic3</span></label>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
+              <select className="input" style={{ width: 140 }} value={impClass} onChange={(e) => setImpClass(Number(e.target.value))}>{[9, 10, 11, 12].map((c) => <option key={c} value={c}>Class {c}</option>)}</select>
+              <select className="input" style={{ width: 190 }} value={impSubject} onChange={(e) => setImpSubject(e.target.value as SubjectId)}>{SUBJECTS.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
+            </div>
+            <textarea className="input" rows={5} value={impText} onChange={(e) => setImpText(e.target.value)}
+              placeholder={"Physical Quantities and Measurement | SI units; Measurement instruments; Significant figures\nMotion | Speed and velocity; Acceleration; Distance-time graphs"} />
+            <button className="btn btn-p btn-sm" style={{ marginTop: 10 }} onClick={importCurriculum}><Icon n="db" size={15} /> Import syllabus into Zekâ</button>
+            <p className="muted small" style={{ marginTop: 8 }}>Existing chapters with the same title are skipped (no duplicates). Imported chapters immediately get topic guides, chapter tests, lesson plans and tutor coverage.</p>
           </div>
           <div className="card card-pad">
             <b>Flagged tutor responses</b>

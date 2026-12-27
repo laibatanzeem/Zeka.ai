@@ -32,6 +32,8 @@ Status key: ✅ working · 🟡 foundation/stub with real behaviour · ⏳ later
 - ✅ Typed-answer rubric evaluation: partial credit, synonym tolerance, confidence, missing concepts
 - ✅ Progress: attempts, accuracy by subject, score trend, weak-topic detection, recommendations from real activity
 - ✅ Offline practice with queued sync
+- ✅ **Scan & Learn (§4.4)**: camera capture / photo / PDF / text upload → on-device OCR (tesseract.js, English + Urdu) & PDF text extraction → lesson breakdown (parts, glossary, exam points, formulas, study plan), step-by-step teaching with per-part check MCQs, and generated MCQ/short/conceptual/long/numerical questions from the student's own material (saved to bank, reusable in papers, tutor trained on the chunks; photos never leave the device)
+- ✅ **Official syllabus import (§8.3)**: Admin imports PECTAA / Punjab Textbook Board chapter lists (linked in-app) into real chapters/topics — guides, tests and papers cover them instantly
 
 ## Phase 5 — Teacher Workspace
 - ✅ Teacher dashboard: assigned classes, performance overview, pending reviews
