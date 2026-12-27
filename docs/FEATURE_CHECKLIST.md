@@ -1,0 +1,76 @@
+# Zekâ AI — Feature Checklist (vs Master PRD v1.0)
+
+Status key: ✅ working · 🟡 foundation/stub with real behaviour · ⏳ later phase (by design, §19)
+
+## Phase 1 — Foundation (§16)
+- ✅ Repository, modular structure (frontend/backend/AI separated, §18)
+- ✅ Web PWA app structure + FastAPI backend + PostgreSQL schema (SQLite dev fallback, `docker-compose.yml`)
+- ✅ Authentication (register/login, bcrypt in backend, JWT), password rules, deactivation
+- ✅ Roles & RBAC: student / teacher / school_admin / platform_admin with distinct navigation & API gates
+- ✅ Design system: brand colours, geometric-Z logo (SVG from supplied artwork), responsive, loading/empty states
+- ✅ Curriculum data model (board→textbook→chapter→topic→outcomes→questions), migrations via SQLAlchemy models
+
+## Phase 2 — Academic Core
+- ✅ Classes 9–12 × six subjects × Punjab Board textbook structure (24 textbooks, 150+ chapters, 400+ topics)
+- ✅ Subject/chapter/topic views with learning outcomes, topic completion tracking
+- ✅ Chapter study notes assembled from definitions KB; content search via Tutor retrieval + Admin publishing controls
+
+## Phase 3 — AI Tutor
+- ✅ Curriculum-aware retrieval (RAG over definitions/chapters/question bank) with displayed sources
+- ✅ Step-by-step explanations, subject tips, follow-up context per thread, history saved per user
+- ✅ English / Roman Urdu / Urdu interface modes; glossary shows Urdu terms
+- ✅ Low-retrieval honesty (no invented references), confidence labels, report/flag → admin review queue + audit
+- 🟡 Cloud providers implemented server-side (OpenAI/Gemini/Anthropic env-switched); enable with API keys. On-device LLM (llama.cpp/LiteRT-LM) behind the same interface — device builds next.
+
+## Phase 4 — Practice & Assessment
+- ✅ MCQ engine with instant scoring + explanations; topic/chapter/mixed tests
+- ✅ Timed assessments (timer mode), written short/long/numerical/conceptual questions
+- ✅ Typed-answer rubric evaluation: partial credit, synonym tolerance, confidence, missing concepts
+- ✅ Progress: attempts, accuracy by subject, score trend, weak-topic detection, recommendations from real activity
+- ✅ Offline practice with queued sync
+
+## Phase 5 — Teacher Workspace
+- ✅ Teacher dashboard: assigned classes, performance overview, pending reviews
+- ✅ Lesson planner: objectives/starter/main/examples/homework/assessment — every section editable
+- ✅ Paper generator: board/class/subject/chapters/types/counts/time/difficulty → draft assembled from approved bank
+- ✅ Editor: edit text, change marks, reorder, remove; approve gate before export
+- ✅ Export: DOCX (Word) + print/PDF, optional answer key & marking scheme
+- ✅ Worksheets/assignments/class tests via the same generator (`kind`)
+- ✅ Evaluation queue with accept/override + audit entries
+
+## Phase 6 — Offline Capability
+- ✅ Offline packs (chapters + question counts, on-device), app-shell service worker
+- ✅ Offline MCQ/written practice, local progress, sync-on-reconnect with visible confirmation
+- 🟡 Local LLM runtime integration (llama.cpp/LiteRT-LM) — interface + routing ready; native builds next
+- 🟡 Device compatibility check — to run in native shells
+
+## Phase 7 — School Platform
+- ✅ Institution profile/session/plan, student & teacher account creation, activation toggles
+- ✅ Classes & sections, teacher+subject assignment
+- ✅ Analytics: class-wise & subject-wise accuracy, institution-wide weak topics, attempt trends
+
+## Phase 8 — Advanced AI Assessment (§6) — ⏳ later, validated phase
+- 🟡 Data model + review workflow ready (confidence, flags, override, audit); OCR/segmentation/math-expression recognition intentionally deferred until typed evaluation is stable (§6.3).
+
+## Phase 9 — Expansion — ⏳
+- 🟡 Board rows seeded for Federal/Sindh/KPK; adding a board = adding textbooks/chapters data. English subject, more languages/countries follow the same model.
+
+## Cross-cutting
+- ✅ Monetization architecture (§13): subscription & entitlement records, plan toggles, usage limits modelled; no payment gateway yet (by design)
+- ✅ Privacy (§14): private records enforced per-user (tested), AI labelling, reporting, audit log
+- ✅ Tests: 20 frontend (scoring/curriculum/tutor) + 5 backend API tests, all passing
+- ✅ Docs: README, ARCHITECTURE, this checklist, ADR-001
+
+## §17 Acceptance criteria — evidence
+1. Register/login ✅ (demo + self-registration, browser & API)
+2. Distinct student/teacher permissions ✅ (RBAC tested both layers)
+3. Classes 9–12 + six subjects selectable ✅
+4. Content organised board→textbook→chapter→topic ✅ (Admin can add/publish)
+5. Tutor answers from approved KB with sources ✅ (uncertainty admitted when absent)
+6. MCQ practice with scores ✅
+7. Offline downloaded material ✅ (packs + SW shell)
+8. Teachers create & edit papers ✅
+9. Export to DOCX/PDF ✅
+10. Progress stored correctly ✅ (attempts, accuracy, completion)
+11. Private records protected ✅ (API 403 test + UI scoping)
+12. Device testing ⏳ (responsive PWA verified in browser; native device matrix with Flutter shells)

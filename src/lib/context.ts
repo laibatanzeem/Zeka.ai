@@ -1,0 +1,21 @@
+import type { DB, Lang, SubjectId, User } from './types';
+
+export interface AppCtx {
+  db: DB;
+  user: User;
+  /** immutable-ish update: mutate a draft copy, then persist */
+  update: (fn: (draft: DB) => void, toast?: string) => void;
+  toast: (msg: string) => void;
+  go: (page: string, param?: string) => void;
+  page: string;
+  param?: string;
+  contextClass: number;
+  setContextClass: (n: number) => void;
+  contextSubject: SubjectId | 'all';
+  setContextSubject: (s: SubjectId | 'all') => void;
+  language: Lang;
+  setLanguage: (l: Lang) => void;
+  online: boolean;
+  setOnlineSim: (v: boolean | null) => void;
+  logout: () => void;
+}

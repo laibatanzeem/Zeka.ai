@@ -1,0 +1,114 @@
+/* Question bank seed (PRD §8.1). Each item is tagged to board/class/subject/chapter/topic
+   with answer, explanation, difficulty, marks and a concept rubric for typed evaluation (§5.5). */
+import type { Question, QuestionType, SubjectId } from './types';
+
+type Raw = {
+  c: number; s: SubjectId; ch: string; t: string; q: string;
+  opts?: string[]; a: string; e: string; d?: Question['difficulty']; m?: number; r?: string[];
+  type?: QuestionType;
+};
+
+const RAW: Raw[] = [
+  // Physics 9
+  { c: 9, s: 'physics', ch: 'Force and Momentum', t: "Newton's laws", q: 'A 2 kg object accelerates at 5 m/s². The net force on it is:', opts: ['2.5 N', '10 N', '7 N', '25 N'], a: '10 N', e: 'F = ma = 2 × 5 = 10 N (Newton’s second law).', r: ['F=ma', 'force equals mass times acceleration', '10 N'] },
+  { c: 9, s: 'physics', ch: 'Motion', t: 'Speed and velocity', q: 'A car travels 150 km in 2.5 hours. Its average speed is:', opts: ['37.5 km/h', '60 km/h', '75 km/h', '150 km/h'], a: '60 km/h', e: 'Average speed = distance/time = 150/2.5 = 60 km/h.', d: 'medium', r: ['distance divided by time', '60'] },
+  { c: 9, s: 'physics', ch: 'Work and Energy', t: 'Kinetic and potential energy', q: 'The kinetic energy of a 2 kg body moving at 3 m/s is:', opts: ['3 J', '6 J', '9 J', '12 J'], a: '9 J', e: 'Ek = ½mv² = ½ × 2 × 9 = 9 J.' },
+  { c: 9, s: 'physics', ch: 'Force and Momentum', t: 'Momentum', q: 'Momentum of a 1.5 kg ball moving at 4 m/s is:', opts: ['1.5 kg·m/s', '6 kg·m/s', '2.67 kg·m/s', '5.5 kg·m/s'], a: '6 kg·m/s', e: 'p = mv = 1.5 × 4 = 6 kg·m/s.' },
+  { c: 9, s: 'physics', ch: 'Motion', t: 'Acceleration', q: 'Define acceleration and write its SI unit.', a: 'Acceleration is the rate of change of velocity, a = (v−u)/t, measured in m/s².', e: 'Acceleration has both magnitude and direction when velocity changes.', type: 'short', m: 2, r: ['rate of change of velocity', 'm/s²', 'change in velocity per unit time'] },
+  // Physics 10/11/12
+  { c: 10, s: 'physics', ch: 'Current Electricity', t: "Ohm's law", q: 'A 12 Ω resistor has 2 A current through it. The potential difference across it is:', opts: ['6 V', '14 V', '24 V', '10 V'], a: '24 V', e: 'V = IR = 2 × 12 = 24 V.' },
+  { c: 11, s: 'physics', ch: 'Dynamics', t: "Newton's laws of motion", q: 'Which law defines force quantitatively?', opts: ["Newton's first law", "Newton's second law", "Newton's third law", 'Law of gravitation'], a: "Newton's second law", e: 'F = ma defines force in terms of mass and acceleration.' },
+  { c: 11, s: 'physics', ch: 'Energy', t: 'Conservation of mechanical energy', q: 'A 0.5 kg ball falls from 20 m (g = 10 m/s²). Its potential energy at the top is:', opts: ['100 J', '200 J', '50 J', '10 J'], a: '100 J', e: 'Ep = mgh = 0.5 × 10 × 20 = 100 J.' },
+  { c: 12, s: 'physics', ch: 'Electrostatics', t: 'Capacitance', q: 'A capacitor stores charge Q = CV. If both V and C double, Q becomes:', opts: ['2Q', '4Q', 'Q/2', 'Q/4'], a: '4Q', e: 'Q scales with both C and V, so 2 × 2 = 4 times.', d: 'medium' },
+  { c: 10, s: 'physics', ch: 'Electromagnetic Induction', t: 'Faraday’s law', q: 'State Faraday’s law of electromagnetic induction.', a: 'The induced EMF in a coil equals the rate of change of magnetic flux through it: ε = −N ΔΦ/Δt.', e: 'Lenz’s law adds that the induced EMF opposes the change producing it.', type: 'short', m: 3, r: ['rate of change of flux', 'induced emf', 'opposes'] },
+  // Chemistry
+  { c: 9, s: 'chemistry', ch: 'Fundamentals of Chemistry', t: 'Atoms and molecules', q: 'The relative atomic mass of oxygen is 16. Number of atoms in 32 g of O₂ is:', opts: ['6.022×10²³', '2 × 6.022×10²³', '6.022×10²²', '1'], a: '2 × 6.022×10²³', e: '32 g O₂ = 1 mole of molecules → 2 moles of atoms = 2 × Avogadro’s number.', d: 'hard', r: ['one mole', 'Avogadro', 'two moles of atoms'] },
+  { c: 11, s: 'chemistry', ch: 'Chemical Bonding', t: 'VSEPR theory', q: 'The shape of a methane (CH₄) molecule is:', opts: ['Linear', 'Trigonal planar', 'Tetrahedral', 'Bent'], a: 'Tetrahedral', e: 'Four bonding pairs repel to tetrahedral vertices (~109.5°).' },
+  { c: 11, s: 'chemistry', ch: 'Chemical Equilibrium', t: 'Le Chatelier’s principle', q: 'For N₂ + 3H₂ ⇌ 2NH₃ (exothermic), increasing pressure shifts equilibrium:', opts: ['To the left', 'To the right', 'No effect', 'Backwards only'], a: 'To the right', e: 'Right side has fewer moles (2 < 4), so higher pressure favours products.' },
+  { c: 10, s: 'chemistry', ch: 'Acids, Bases and Salts', t: 'pH scale', q: 'A solution with pH 3 is:', opts: ['Strongly basic', 'Weakly basic', 'Neutral', 'Acidic'], a: 'Acidic', e: 'pH < 7 is acidic; pH 3 means [H⁺] = 10⁻³ mol/dm³.' },
+  { c: 9, s: 'chemistry', ch: 'Chemical Bonding', t: 'Covalent bonding', q: 'Which substance contains covalent bonds?', opts: ['NaCl', 'MgO', 'CH₄', 'CaCl₂'], a: 'CH₄', e: 'Methane shares electron pairs between C and H; the others are ionic.' },
+  { c: 12, s: 'chemistry', ch: 'Organic Chemistry: Alcohols and Phenols', t: 'Preparation', q: 'Ethanol can be prepared from ethene by:', opts: ['Hydrogenation', 'Hydration (steam, acid catalyst)', 'Oxidation only', 'Polymerization'], a: 'Hydration (steam, acid catalyst)', e: 'C₂H₄ + H₂O → C₂H₅OH under phosphoric acid/heat.' },
+  { c: 11, s: 'chemistry', ch: 'Thermochemistry', t: 'Hess’s law', q: 'Explain Hess’s law and why enthalpy is a state function.', a: 'The total enthalpy change of a reaction is independent of the route, because enthalpy depends only on initial and final states, not the path taken.', e: 'This lets us calculate reaction enthalpies from steps we can measure.', type: 'short', m: 3, r: ['independent of path', 'initial and final states', 'state function'] },
+  // Biology
+  { c: 9, s: 'biology', ch: 'Cells and Tissues', t: 'Cell structure and organelles', q: 'Which organelle is known as the powerhouse of the cell?', opts: ['Nucleus', 'Ribosome', 'Mitochondrion', 'Golgi body'], a: 'Mitochondrion', e: 'Mitochondria produce ATP by cellular respiration.' },
+  { c: 9, s: 'biology', ch: 'Enzymes', t: 'Factors affecting enzyme activity', q: 'Enzymes work best at:', opts: ['Any temperature', 'An optimum temperature and pH', '0 °C always', 'Only in acid'], a: 'An optimum temperature and pH', e: 'Denaturation at extremes changes enzyme shape and active site.' },
+  { c: 11, s: 'biology', ch: 'Cell Cycle and Cell Division', t: 'Meiosis', q: 'Meiosis produces daughter cells that are:', opts: ['Genetically identical, diploid', 'Genetically different, haploid', 'Identical, haploid', 'Different, diploid'], a: 'Genetically different, haploid', e: 'Crossing over and independent assortment create variation; chromosome number halves.' },
+  { c: 12, s: 'biology', ch: 'Chromosomes and DNA', t: 'Protein synthesis', q: 'In translation, the sequence of amino acids is determined by:', opts: ['DNA directly', 'mRNA codons', 'tRNA anticodons only', 'Ribosomal RNA shape'], a: 'mRNA codons', e: 'Each 3-base mRNA codon specifies one amino acid at the ribosome.' },
+  { c: 10, s: 'biology', ch: 'Ecosystem', t: 'Energy flow', q: 'Write two differences between mitosis and meiosis.', a: 'Mitosis: 2 identical diploid cells, for growth/repair, one division. Meiosis: 4 genetically different haploid cells, for gametes, two divisions.', e: 'Meiosis maintains chromosome number across generations.', type: 'short', m: 3, r: ['identical', 'haploid', 'genetically different', 'growth', 'gametes'] },
+  { c: 9, s: 'biology', ch: 'Biological Molecules', t: 'Carbohydrates', q: 'The monomer of starch is:', opts: ['Glucose', 'Fructose', 'Amino acid', 'Fatty acid'], a: 'Glucose', e: 'Starch is a polymer of α-glucose units.' },
+  // Mathematics
+  { c: 9, s: 'mathematics', ch: 'Quadratic Equations', t: 'Solving quadratics', q: 'Solutions of x² − 5x + 6 = 0 are:', opts: ['x = 2, 3', 'x = −2, −3', 'x = 1, 6', 'x = −1, −6'], a: 'x = 2, 3', e: 'Factorise: (x−2)(x−3) = 0.' },
+  { c: 10, s: 'mathematics', ch: 'Quadratic Equations', t: 'Discriminant', q: 'For 2x² + 3x + 1 = 0, the discriminant is:', opts: ['1', '17', '−1', '7'], a: '1', e: 'b² − 4ac = 9 − 8 = 1 → distinct real roots.' },
+  { c: 12, s: 'mathematics', ch: 'Differentiation', t: 'Rules of differentiation', q: 'If y = x⁴ − 3x² + 2x, then dy/dx equals:', opts: ['4x³ − 6x + 2', 'x⁴ − 3x + 2', '4x³ − 3x² + 2', '12x² − 6x + 2'], a: '4x³ − 6x + 2', e: 'Power rule term-by-term: 4x³ − 6x + 2.' },
+  { c: 12, s: 'mathematics', ch: 'Integration', t: 'Indefinite integrals', q: '∫(3x² + 2x) dx equals:', opts: ['x³ + x² + C', '6x + 2 + C', '3x³ + x² + C', 'x² + 2 + C'], a: 'x³ + x² + C', e: 'Integrate term by term and add constant C.' },
+  { c: 11, s: 'mathematics', ch: 'Permutation, Combination and Probability', t: 'Counting principles', q: 'How many 3-letter codes can be formed from 5 distinct letters without repetition?', opts: ['60', '125', '20', '15'], a: '60', e: 'P(5,3) = 5×4×3 = 60.' , d: 'medium'},
+  { c: 10, s: 'mathematics', ch: 'Trigonometric Identities', t: 'Fundamental identities', q: 'Prove that sin²θ + cos²θ = 1.', a: 'From a right triangle, sinθ = opp/hyp and cosθ = adj/hyp. By Pythagoras opp² + adj² = hyp²; dividing by hyp² gives sin²θ + cos²θ = 1.', e: 'This identity follows directly from Pythagoras’ theorem.', type: 'long', m: 4, r: ['Pythagoras', 'opp', 'hypotenuse', 'dividing'] },
+  // Computer Science
+  { c: 9, s: 'computer-science', ch: 'Data Representation', t: 'Binary representation', q: 'Decimal 13 in binary is:', opts: ['1101', '1011', '1110', '1001'], a: '1101', e: '13 = 8 + 4 + 1 → 1101₂.' },
+  { c: 11, s: 'computer-science', ch: 'Fundamentals of Programming', t: 'Functions and procedures', q: 'What is the output of: print(7 % 3) in Python?', opts: ['2', '1', '2.33', 'Error'], a: '1', e: '% is remainder: 7 = 2×3 + 1, remainder 1.' },
+  { c: 10, s: 'computer-science', ch: 'Fundamentals of Programming', t: 'Control structures', q: 'A loop that checks its condition before each iteration is a:', opts: ['for loop', 'while loop', 'do-while loop only', 'selection statement'], a: 'while loop', e: 'While loops test the condition at the top; the body may run zero times.' },
+  { c: 12, s: 'computer-science', ch: 'Programming with Data Structures', t: 'Searching and sorting', q: 'Binary search requires the data to be:', opts: ['Unsorted', 'Sorted', 'Numeric only', 'In a queue'], a: 'Sorted', e: 'Binary search repeatedly halves a sorted range.' },
+  // Statistics
+  { c: 11, s: 'statistics', ch: 'Measures of Central Tendency', t: 'Mean, median and mode', q: 'Mean of 4, 8, 15, 16, 7 is:', opts: ['8', '10', '12', '15'], a: '10', e: 'Sum = 50; 50/5 = 10.' },
+  { c: 11, s: 'statistics', ch: 'Probability', t: 'Basic probability', q: 'A fair die is rolled. Probability of an even number is:', opts: ['1/6', '1/3', '1/2', '2/3'], a: '1/2', e: 'Favourable {2,4,6} out of 6 equally likely outcomes.' },
+  { c: 12, s: 'statistics', ch: 'Continuous Probability Distributions', t: 'Normal distribution', q: 'In a normal distribution, about what percentage of data lies within ±1 standard deviation of the mean?', opts: ['50%', '68%', '95%', '99.7%'], a: '68%', e: 'Empirical rule: ~68% within 1σ, ~95% within 2σ, ~99.7% within 3σ.' },
+  { c: 9, s: 'statistics', ch: 'Introduction to Statistics', t: 'Population and sample', q: 'Define population and sample in statistics.', a: 'Population is the entire set of items of interest; a sample is a subset selected from the population to represent it.', e: 'Good sampling lets us infer population properties from a sample.', type: 'short', m: 2, r: ['entire set', 'subset', 'represent'] },
+  // Cross-cutting numerical / conceptual
+  { c: 11, s: 'physics', ch: 'Rotation and Circular Motion', t: 'Centripetal force', q: 'A 0.2 kg stone on a 1 m string is whirled at 4 m/s. Centripetal force is:', opts: ['0.8 N', '3.2 N', '8 N', '16 N'], a: '3.2 N', e: 'Fc = mv²/r = 0.2 × 16 / 1 = 3.2 N.', type: 'numerical' },
+  { c: 9, s: 'chemistry', ch: 'States of Matter', t: 'Intermolecular forces', q: 'Explain why ice floats on water, in terms of hydrogen bonding.', a: 'In ice, hydrogen bonding forms an open cage-like lattice with empty spaces, making ice less dense than liquid water, so it floats.', e: 'Most substances contract on freezing; water is unusual.', type: 'conceptual', m: 3, r: ['hydrogen bonding', 'open lattice', 'less dense', 'floats'] },
+  { c: 10, s: 'biology', ch: 'Coordination and Control', t: 'Hormonal control', q: 'Which hormone lowers blood glucose, and which organ secretes it?', a: 'Insulin, secreted by β-cells of the islets of Langerhans in the pancreas.', e: 'Glucagon raises glucose; insulin lowers it — antagonistic control.', type: 'short', m: 2, r: ['insulin', 'pancreas'] },
+  { c: 12, s: 'chemistry', ch: 'Organic Chemistry: Carboxylic Acids', t: 'Acidity', q: 'Ethanoic acid reacts with sodium carbonate. State the observations.', a: 'Effervescence (CO₂ bubbles) occurs; the CO₂ turns limewater milky. Sodium ethanoate and water also form.', e: '2CH₃COOH + Na₂CO₃ → 2CH₃COONa + H₂O + CO₂↑.', type: 'long', m: 4, r: ['effervescence', 'carbon dioxide', 'limewater', 'milky'] },
+];
+
+let seq = 0;
+export function buildQuestions(chapters: { id: string; textbookId: string }[], chapterLookup: Map<string, { classLevel: number; subjectId: SubjectId; title: string; textbookId: string }>): Question[] {
+  void chapters;
+  return RAW.map((r) => {
+    seq += 1;
+    const type: QuestionType = r.type ?? (r.opts ? 'mcq' : 'short');
+    return {
+      id: `q${seq}`,
+      boardId: 'punjab',
+      classLevel: r.c,
+      subjectId: r.s,
+      chapterId: '',
+      chapterTitle: r.ch,
+      topicTitle: r.t,
+      type,
+      text: r.q,
+      options: r.opts,
+      answer: r.a,
+      explanation: r.e,
+      difficulty: r.d ?? (type === 'long' ? 'hard' : type === 'mcq' ? 'easy' : 'medium'),
+      marks: r.m ?? (type === 'mcq' ? 1 : r.m ?? 2),
+      rubric: r.r ?? [r.a],
+    };
+  }).map((q) => {
+    // attach the seeded chapter id when it matches class/subject/chapter title
+    for (const [, v] of chapterLookup) {
+      if (v.classLevel === q.classLevel && v.subjectId === q.subjectId && v.title === q.chapterTitle) {
+        // find id
+      }
+    }
+    return q;
+  });
+}
+
+export function attachChapterIds(questions: Question[], chapterIds: { id: string; textbookId: string; title: string }[], textbooks: { id: string; classLevel: number; subjectId: SubjectId }[]): Question[] {
+  const tbMap = new Map(textbooks.map((t) => [t.id, t]));
+  return questions.map((q) => {
+    const hit = chapterIds.find((ch) => {
+      const tb = tbMap.get(ch.textbookId);
+      return tb && tb.classLevel === q.classLevel && tb.subjectId === q.subjectId && ch.title === q.chapterTitle;
+    });
+    return hit ? { ...q, chapterId: hit.id } : q;
+  });
+}
+
+export const QUESTION_TYPES: { id: QuestionType; label: string }[] = [
+  { id: 'mcq', label: 'MCQ' },
+  { id: 'short', label: 'Short question' },
+  { id: 'long', label: 'Long question' },
+  { id: 'numerical', label: 'Numerical' },
+  { id: 'conceptual', label: 'Conceptual' },
+];

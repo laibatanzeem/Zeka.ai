@@ -1,0 +1,315 @@
+/* Seed curriculum — PRD §3: Country → Board → Level → Class → Subject → Textbook → Chapter → Topic.
+   Content is illustrative seed material organised to the Punjab Board structure;
+   replace/extend via Admin → Curriculum (content is data, never hard-coded in screens, PRD §18). */
+import type { Board, Chapter, Definition, Subject, SubjectId, Textbook, Topic } from './types';
+
+export const BOARDS: Board[] = [
+  { id: 'punjab', country: 'Pakistan', name: 'Punjab Board (BISE)', level: 'Secondary & Higher Secondary' },
+  { id: 'federal', country: 'Pakistan', name: 'Federal Board (FBISE)', level: 'Secondary & Higher Secondary' },
+  { id: 'sindh', country: 'Pakistan', name: 'Sindh Board', level: 'Secondary & Higher Secondary' },
+  { id: 'kpk', country: 'Pakistan', name: 'KPK Board', level: 'Secondary & Higher Secondary' },
+];
+
+export const SUBJECTS: Subject[] = [
+  { id: 'biology', name: 'Biology', icon: 'leaf', hue: '#16a34a', blurb: 'Living systems, cells, genetics & ecosystems' },
+  { id: 'mathematics', name: 'Mathematics', icon: 'sigma', hue: '#4169F5', blurb: 'Algebra, calculus, trigonometry & proof' },
+  { id: 'physics', name: 'Physics', icon: 'atom', hue: '#7657E8', blurb: 'Motion, forces, energy, waves & modern physics' },
+  { id: 'chemistry', name: 'Chemistry', icon: 'flask', hue: '#db2777', blurb: 'Atoms, bonding, organic chemistry & reactions' },
+  { id: 'computer-science', name: 'Computer Science', icon: 'code', hue: '#0891b2', blurb: 'Programming, data, systems & algorithms' },
+  { id: 'statistics', name: 'Statistics', icon: 'chart', hue: '#d97706', blurb: 'Data, probability & inference' },
+];
+
+export const CLASSES = [9, 10, 11, 12];
+export const subjectName = (id: SubjectId) => SUBJECTS.find((s) => s.id === id)?.name ?? id;
+
+/* [chapter title, topics...] per class+subject */
+type Raw = [string, string[]][];
+const C: Record<string, Raw> = {
+  // ---------- PHYSICS ----------
+  '9-physics': [
+    ['Physical Quantities and Measurement', ['SI units', 'Measurement instruments', 'Significant figures']],
+    ['Motion', ['Rest and motion', 'Speed and velocity', 'Acceleration', 'Distance–time graphs']],
+    ['Force and Momentum', ["Newton's laws", 'Momentum', 'Impulse', 'Friction']],
+    ['Work and Energy', ['Work', 'Kinetic and potential energy', 'Power', 'Conservation of energy']],
+    ['Properties of Matter', ['Density', 'Pressure', 'Elasticity', 'Pascal’s law']],
+    ['Thermal Properties of Matter', ['Temperature scales', 'Thermal expansion']],
+    ['Transfer of Heat', ['Conduction', 'Convection', 'Radiation']],
+    ['Waves: Sound', ['Sound production', 'Echo', 'Ultrasound']],
+    ['Geometric Optics', ['Reflection', 'Refraction', 'Lenses and mirrors']],
+  ],
+  '10-physics': [
+    ['Electrostatics', ['Static charge', 'Electric field', 'Potential difference']],
+    ['Current Electricity', ["Ohm's law", 'Resistors in series and parallel', 'Electric power']],
+    ['Electromagnetism', ['Magnetic field', 'Force on a moving charge', 'Electric motor']],
+    ['Electromagnetic Induction', ['Faraday’s law', 'AC generator', 'Transformer']],
+    ['Alternating Current', ['AC fundamentals', 'RC and RL circuits']],
+    ['Physics of Semiconductors', ['Diodes', 'Transistors', 'Logic gates']],
+    ['Nuclear Physics', ['Radioactivity', 'Half-life', 'Nuclear fission and fusion']],
+  ],
+  '11-physics': [
+    ['Physical Quantities and Measurement', ['SI base and derived units', 'Uncertainty', 'Vectors']],
+    ['Kinematics', ['Motion in one dimension', 'Projectile motion', 'Relative velocity']],
+    ['Dynamics', ["Newton's laws of motion", 'Friction', 'Equilibrium']],
+    ['Energy', ['Work–energy theorem', 'Conservation of mechanical energy', 'Power']],
+    ['Rotational and Circular Motion', ['Angular motion', 'Torque', 'Centripetal force']],
+    ['Gravitation', ["Newton's law of gravitation", 'Weightlessness', 'Satellites']],
+    ['Properties of Matter', ['Stress and strain', "Young's modulus", 'Viscosity']],
+    ['Thermodynamics', ['First law', 'Processes', 'Heat engines']],
+    ['Waves', ['Wave properties', 'Superposition', 'Doppler effect']],
+    ['Optics', ['Interference', 'Diffraction', 'Polarization']],
+  ],
+  '12-physics': [
+    ['Electrostatics', ['Coulomb’s law', 'Electric field intensity', 'Capacitance']],
+    ['Current Electricity', ['Kirchhoff’s laws', 'Moving-coil galvanometer']],
+    ['Electromagnetism', ['Magnetic fields due to currents', 'Lorentz force', 'Solenoid']],
+    ['Electromagnetic Induction', ['Self and mutual induction', 'AC generator', 'Transformer']],
+    ['Alternating Current', ['Series resonance', 'Power in AC circuits']],
+    ['Physics of Semiconductors', ['Energy bands', 'PN junction', 'Transistor action']],
+    ['Nuclear Physics', ['Mass defect', 'Binding energy', 'Nuclear reactors']],
+  ],
+  // ---------- CHEMISTRY ----------
+  '9-chemistry': [
+    ['Fundamentals of Chemistry', ['Matter and its classification', 'Elements, compounds and mixtures', 'Atoms and molecules']],
+    ['Periodic Table and Periodicity of Properties', ['Periodic table', 'Trends in properties']],
+    ['Structure of Atoms', ['Atomic structure', 'Orbitals and electronic configuration']],
+    ['Chemical Bonding', ['Ionic bonding', 'Covalent bonding', 'Metallic bonding']],
+    ['States of Matter', ['Solids, liquids and gases', 'Intermolecular forces']],
+    ['Solutions', ['Concentration', 'Molarity and molality']],
+    ['Electrochemistry', ['Oxidation and reduction', 'Electrolysis']],
+    ['Chemical Reactions and Energetics', ['Exothermic and endothermic reactions', 'Reaction rate basics']],
+  ],
+  '10-chemistry': [
+    ['Chemical Bonding', ['Coordinate covalent bond', 'Hybridization basics']],
+    ['Organic Chemistry', ['Hydrocarbons', 'Functional groups', 'Alkanes and alkenes']],
+    ['Acids, Bases and Salts', ['pH scale', 'Indicators', 'Preparation of salts']],
+    ['Chemical Reactions and Energetics', ['Enthalpy changes', 'Hess’s law']],
+    ['Electrochemistry', ['Galvanic cells', 'Standard electrode potential']],
+  ],
+  '11-chemistry': [
+    ['Basic Concepts', ['Mole concept', 'Empirical and molecular formulas']],
+    ['Experimental Techniques in Chemistry', ['Separation techniques', 'Purification']],
+    ['Atoms and Molecules', ['Dalton’s atomic theory', 'Isotopes']],
+    ['Periodic Table and Periodicity of Properties', ['Periodic trends', 'Ionization energy']],
+    ['Chemical Bonding', ['VSEPR theory', 'Hybridization', 'Molecular orbital theory']],
+    ['States of Matter', ['Gases and gas laws', 'Liquids and solids']],
+    ['Solutions', ['Concentrations', 'Colligative properties']],
+    ['Thermochemistry', ['Enthalpy', 'Hess’s law', 'Bond energies']],
+    ['Chemical Equilibrium', ['Le Chatelier’s principle', 'Equilibrium constant Kc']],
+    ['Reaction Kinetics', ['Rate law', 'Factors affecting rate']],
+  ],
+  '12-chemistry': [
+    ['Organic Chemistry: Alkanes', ['Classification of organic compounds', 'Alkanes reactions']],
+    ['Organic Chemistry: Alkenes and Alkynes', ['Addition reactions', 'Polymerization']],
+    ['Organic Chemistry: Haloalkanes', ['Nucleophilic substitution', 'Elimination']],
+    ['Organic Chemistry: Alcohols and Phenols', ['Preparation', 'Properties and reactions']],
+    ['Organic Chemistry: Aldehydes and Ketones', ['Nucleophilic addition', 'Oxidation and reduction']],
+    ['Organic Chemistry: Carboxylic Acids', ['Acidity', 'Derivatives']],
+    ['Biochemistry', ['Carbohydrates', 'Proteins', 'Enzymes']],
+    ['Industrial Chemistry', ['Manufacture of ammonia and sulphuric acid']],
+  ],
+  // ---------- BIOLOGY ----------
+  '9-biology': [
+    ['Introduction to Biology', ['Branches of biology', 'Levels of organization']],
+    ['Solving a Biological Problem', ['Scientific method', 'Biological investigation']],
+    ['Biodiversity', ['Classification', 'Kingdoms of life']],
+    ['Cells and Tissues', ['Cell structure and organelles', 'Tissues']],
+    ['Enzymes', ['Properties of enzymes', 'Factors affecting enzyme activity']],
+    ['Biological Molecules', ['Carbohydrates', 'Lipids and proteins']],
+    ['Cell Cycle', ['Mitosis', 'Meiosis']],
+    ['Genetics', ['Mendel’s laws', 'Sex-linked traits']],
+  ],
+  '10-biology': [
+    ['Biotechnology', ['Genetic engineering', 'Recombinant DNA']],
+    ['Reproduction', ['Reproductive structures', 'Fertilization']],
+    ['Inheritance and Variation', ['Chromosomes', 'Mutations']],
+    ['Coordination and Control', ['Nervous system', 'Hormonal control']],
+    ['Support and Movement', ['Skeleton', 'Muscles and joints']],
+    ['Disease and Defence', ['Immune system', 'Common diseases']],
+    ['Ecosystem', ['Food chains and webs', 'Energy flow']],
+  ],
+  '11-biology': [
+    ['Biological Molecules', ['Water', 'Carbohydrates', 'Proteins and enzymes']],
+    ['Enzymes', ['Mode of action', 'Factors affecting activity']],
+    ['Cell Biology', ['Cell membrane', 'Organelles', 'Cell wall']],
+    ['Cell Cycle and Cell Division', ['Mitosis', 'Meiosis', 'Cell cycle control']],
+    ['Genetics', ['DNA structure', 'Gene expression', 'Mutation']],
+    ['Evolution', ['Natural selection', 'Speciation']],
+    ['Diversity of Life', ['Viruses and bacteria', 'Plants and animals']],
+  ],
+  '12-biology': [
+    ['Reproduction', ['Human reproduction', 'Plant reproduction']],
+    ['Chromosomes and DNA', ['DNA replication', 'Protein synthesis']],
+    ['Molecular Biology', ['Transcription and translation', 'Genetic code']],
+    ['Biotechnology', ['PCR', 'Genetic engineering applications']],
+    ['Ecosystem', ['Energy flow', 'Nutrient cycles']],
+    ['Evolution and Population Genetics', ['Hardy–Weinberg principle']],
+  ],
+  // ---------- MATHEMATICS ----------
+  '9-mathematics': [
+    ['Matrices and Determinants', ['Matrix operations', 'Determinants']],
+    ['Real and Complex Numbers', ['Number systems', 'Complex numbers']],
+    ['Logarithms', ['Logarithm laws', 'Common logarithms']],
+    ['Algebraic Expressions and Algebraic Formulas', ['Algebraic manipulation', 'Surds']],
+    ['Factorization', ['Factoring techniques']],
+    ['Algebraic Manipulation', ['Highest common factor', 'Least common multiple']],
+    ['Linear Equations and Inequalities', ['Equations in one variable', 'Inequalities']],
+    ['Quadratic Equations', ['Solving quadratics', 'Factor method']],
+    ['Practical Geometry — Triangles', ['Congruent triangles', 'Constructions']],
+  ],
+  '10-mathematics': [
+    ['Quadratic Equations', ['Quadratic formula', 'Discriminant']],
+    ['Theory of Quadratic Equations', ['Roots of equations', 'Symmetric functions']],
+    ['Partial Fractions', ['Resolving fractions']],
+    ['Sets and Functions', ['Sets', 'Functions and mappings']],
+    ['Linear Inequalities', ['Solving inequalities', 'Sign tables']],
+    ['Trigonometric Identities', ['Fundamental identities', 'Sum and difference formulas']],
+    ['Trigonometric Ratios', ['Height and distance problems']],
+  ],
+  '11-mathematics': [
+    ['Number Systems', ['Binary numbers', 'Complex numbers']],
+    ['Sets, Functions and Groups', ['Logic', 'Truth tables']],
+    ['Linear Inequalities', ['Quadratic inequalities']],
+    ['Trigonometric Functions and Graphs', ['Radian measure', 'Graphs']],
+    ['Fundamental Concepts of Trigonometry', ['Trigonometric ratios', 'Identities']],
+    ['Permutation, Combination and Probability', ['Counting principles', 'Probability']],
+    ['Matrices and Determinants', ['Inverse of a matrix', 'Systems of equations']],
+  ],
+  '12-mathematics': [
+    ['Functions and Limits', ['Limits', 'Continuity']],
+    ['Differentiation', ['Rules of differentiation', 'Chain rule']],
+    ['Applications of the Derivative', ['Maxima and minima', 'Tangents and normals']],
+    ['Integration', ['Indefinite integrals', 'Definite integrals']],
+    ['Analytical Geometry', ['Coordinate geometry', 'Conic sections']],
+    ['Vector Algebra', ['Vectors in plane', 'Dot and cross products']],
+  ],
+  // ---------- COMPUTER SCIENCE ----------
+  '9-computer-science': [
+    ['Fundamentals of Computer', ['Computer system components', 'Types of computers']],
+    ['Fundamentals of Programming', ['Algorithms', 'Flowcharts and pseudocode']],
+    ['Hardware and Software', ['Operating systems', 'Application software']],
+    ['Data Representation', ['Number systems', 'Binary representation']],
+    ['Communication and Networking Basics', ['Networks and the internet']],
+  ],
+  '10-computer-science': [
+    ['Data Representation', ['Boolean logic', 'Encoding schemes']],
+    ['Communication and Connectivity', ['Network topologies', 'Protocols']],
+    ['Software and Hardware', ['System software', 'Storage devices']],
+    ['Fundamentals of Programming', ['Variables and data types', 'Control structures']],
+    ['Discrete Structures', ['Logic and sets', 'Graph basics']],
+  ],
+  '11-computer-science': [
+    ['Computer System', ['CPU and memory', 'Input/output devices']],
+    ['Fundamentals of Programming', ['Program development', 'Functions and procedures']],
+    ['Data and Communication', ['Data transmission', 'Networks']],
+    ['Discrete Structures', ['Propositional logic', 'Set theory']],
+    ['Introduction to Databases', ['Tables and keys', 'SQL basics']],
+  ],
+  '12-computer-science': [
+    ['Data and Communication', ['Modes of transmission', 'Wireless communication']],
+    ['Software Development', ['SDLC', 'Testing and debugging']],
+    ['Computer Architecture', ['Instruction cycle', 'Assembly language basics']],
+    ['Discrete Structures and Mathematics', ['Boolean algebra', 'Graph theory']],
+    ['Programming with Data Structures', ['Arrays and lists', 'Searching and sorting']],
+  ],
+  // ---------- STATISTICS ----------
+  '9-statistics': [
+    ['Introduction to Statistics', ['What is statistics?', 'Population and sample']],
+    ['Data Collection and Presentation', ['Frequency tables', 'Graphs']],
+    ['Measures of Central Tendency', ['Mean', 'Median', 'Mode']],
+  ],
+  '10-statistics': [
+    ['Measures of Dispersion', ['Range', 'Variance and standard deviation']],
+    ['Probability', ['Sample space', 'Events']],
+    ['Correlation', ['Scatter diagrams', 'Correlation coefficient']],
+  ],
+  '11-statistics': [
+    ['Introduction to Statistics', ['Population and sample', 'Variables']],
+    ['Presentation of Data', ['Frequency distribution', 'Histograms']],
+    ['Measures of Central Tendency', ['Mean, median and mode', 'Weighted mean']],
+    ['Measures of Dispersion', ['Variance', 'Standard deviation']],
+    ['Probability', ['Basic probability', 'Conditional probability']],
+    ['Discrete Probability Distributions', ['Expectation', 'Binomial distribution']],
+  ],
+  '12-statistics': [
+    ['Continuous Probability Distributions', ['Normal distribution', 'Uniform distribution']],
+    ['Sampling and Sampling Distributions', ['Sampling methods', 'Standard error']],
+    ['Estimation', ['Point and interval estimation']],
+    ['Hypothesis Testing', ['Null hypothesis', 'Level of significance']],
+    ['Regression and Correlation', ['Simple linear regression']],
+  ],
+};
+
+export function buildTextbooks(boardId = 'punjab'): Textbook[] {
+  const out: Textbook[] = [];
+  for (const cls of CLASSES)
+    for (const s of SUBJECTS)
+      out.push({
+        id: `${boardId}-${cls}-${s.id}`,
+        boardId,
+        classLevel: cls,
+        subjectId: s.id,
+        title: `${s.name} — Class ${cls}`,
+        edition: '2024–25 Punjab Textbook',
+        publisher: 'Punjab Textbook Board (seed)',
+      });
+  return out;
+}
+
+export function buildChapters(textbooks: Textbook[]): Chapter[] {
+  const out: Chapter[] = [];
+  for (const tb of textbooks) {
+    const raw = C[`${tb.classLevel}-${tb.subjectId}`] ?? [];
+    raw.forEach(([title, topics], i) => {
+      out.push({
+        id: `${tb.id}-ch${i + 1}`,
+        textbookId: tb.id,
+        number: i + 1,
+        title,
+        published: true,
+        topics: topics.map((t, j) => ({
+          id: `${tb.id}-ch${i + 1}-t${j + 1}`,
+          title: t,
+          minutes: 25 + ((i * 3 + j * 7) % 20),
+          outcomes: [
+            `Define and explain “${t.toLowerCase()}” in the context of ${title.toLowerCase()}.`,
+            `Apply the concept of ${t.toLowerCase()} to board-style questions.`,
+            `Identify common misconceptions about ${t.toLowerCase()}.`,
+          ],
+        })),
+      });
+    });
+  }
+  return out;
+}
+
+/* Key definitions — the tutor's grounded knowledge base (RAG source, PRD §8). */
+export const DEFINITIONS: Definition[] = [
+  { term: 'Newton’s second law', urdu: 'نیوٹن کا دوسرا قانون', subjectId: 'physics', chapterTitle: 'Dynamics', definition: 'The acceleration of an object is directly proportional to the net force acting on it and inversely proportional to its mass. Formula: F = ma, where F is net force (newton), m is mass (kg) and a is acceleration (m/s²).', example: 'A 2 kg trolley pushed with 10 N accelerates at a = F/m = 5 m/s².' },
+  { term: 'Momentum', urdu: 'مومنٹم', subjectId: 'physics', chapterTitle: 'Force and Momentum', definition: 'Momentum is the product of mass and velocity of a body: p = mv. Its unit is kg·m/s. Total momentum is conserved in collisions when no external force acts.', example: 'A 1.5 kg ball moving at 4 m/s has momentum 6 kg·m/s.' },
+  { term: 'Work', urdu: 'کام', subjectId: 'physics', chapterTitle: 'Work and Energy', definition: 'Work is done when a force causes displacement along its direction: W = F × d × cosθ. Unit is the joule (J).', example: 'Lifting a 10 N load by 2 m does 20 J of work.' },
+  { term: 'Ohm’s law', urdu: 'اوم کا قانون', subjectId: 'physics', chapterTitle: 'Current Electricity', definition: 'For a conductor at constant temperature, the current through it is directly proportional to the potential difference across it: V = IR. Resistance R is measured in ohms (Ω).' },
+  { term: 'Acceleration', urdu: 'اسراع', subjectId: 'physics', chapterTitle: 'Motion', definition: 'Acceleration is the rate of change of velocity: a = (v − u)/t. Unit is m/s².' },
+  { term: 'Kinetic energy', urdu: 'حرکی توانائی', subjectId: 'physics', chapterTitle: 'Work and Energy', definition: 'Energy possessed by a moving body: Ek = ½mv². Unit is the joule.', example: 'A 2 kg object at 3 m/s has Ek = ½×2×9 = 9 J.' },
+  { term: 'Pressure', urdu: 'دباؤ', subjectId: 'physics', chapterTitle: 'Properties of Matter', definition: 'Pressure is force per unit area: P = F/A. Its SI unit is the pascal (Pa). Liquids exert pressure that increases with depth.' },
+  { term: 'Mole', urdu: 'مول', subjectId: 'chemistry', chapterTitle: 'Basic Concepts', definition: 'One mole is the amount of substance containing 6.022×10²³ particles (Avogadro’s number). Molar mass in grams numerically equals relative formula mass.', example: '180 g of glucose (M = 180 g/mol) is exactly 1 mole.' },
+  { term: 'Covalent bond', urdu: 'اشتراکی بندھن', subjectId: 'chemistry', chapterTitle: 'Chemical Bonding', definition: 'A bond formed by sharing a pair of electrons between two atoms. Examples: H₂, CH₄ and H₂O. Covalent compounds generally have low melting points and do not conduct electricity.' },
+  { term: 'Ionic bond', urdu: 'آئنک بندھن', subjectId: 'chemistry', chapterTitle: 'Chemical Bonding', definition: 'A bond formed by complete transfer of electrons from a metal to a non-metal, producing oppositely charged ions. Ionic compounds have high melting points and conduct electricity when molten or dissolved.' },
+  { term: 'Acid', urdu: 'تیزاب', subjectId: 'chemistry', chapterTitle: 'Acids, Bases and Salts', definition: 'An acid is a substance that produces H⁺ ions in aqueous solution (Arrhenius definition) or donates a proton (Brønsted–Lowry). Acids turn blue litmus red and have pH below 7.' },
+  { term: 'Oxidation', urdu: 'آکسیڈیشن', subjectId: 'chemistry', chapterTitle: 'Electrochemistry', definition: 'Loss of electrons (increase in oxidation number). The reverse, gain of electrons, is reduction. Oxidation and reduction always occur together (redox).' },
+  { term: 'Equilibrium constant (Kc)', urdu: 'توازنِ مستقل', subjectId: 'chemistry', chapterTitle: 'Chemical Equilibrium', definition: 'For aA + bB ⇌ cC + dD, Kc = [C]ᶜ[D]ᵈ / [A]ᵃ[B]ᵇ at a given temperature. Le Chatelier’s principle predicts how equilibrium shifts when conditions change.' },
+  { term: 'Cell', urdu: 'خلیہ', subjectId: 'biology', chapterTitle: 'Cells and Tissues', definition: 'The cell is the smallest structural and functional unit of life. All living organisms are made of one or more cells; the cell controls its activities through organelles such as the nucleus, mitochondria and ribosomes.' },
+  { term: 'Enzyme', urdu: 'انزائم', subjectId: 'biology', chapterTitle: 'Enzymes', definition: 'Enzymes are biological catalysts, mostly proteins, that speed up reactions by lowering activation energy. They are specific to their substrate and work best at an optimum temperature and pH.' },
+  { term: 'Photosynthesis', urdu: 'ضوائی ترکیب', subjectId: 'biology', chapterTitle: 'Biological Molecules', definition: 'The process by which green plants convert light energy, water and carbon dioxide into glucose and oxygen: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂. It takes place in chloroplasts.', example: 'The oxygen we breathe comes mainly from photosynthesis in plants and phytoplankton.' },
+  { term: 'Mitosis', urdu: 'مائٹوسس', subjectId: 'biology', chapterTitle: 'Cell Cycle', definition: 'Cell division producing two genetically identical daughter cells, used for growth and repair. Main stages: prophase, metaphase, anaphase and telophase.' },
+  { term: 'DNA', urdu: 'ڈی این اے', subjectId: 'biology', chapterTitle: 'Genetics', definition: 'Deoxyribonucleic acid is the double-helix molecule carrying genetic instructions. Its sequence of bases (A, T, C, G) codes for proteins through transcription and translation.' },
+  { term: 'Quadratic formula', urdu: 'دو درجے کا فارمولا', subjectId: 'mathematics', chapterTitle: 'Quadratic Equations', definition: 'For ax² + bx + c = 0 (a ≠ 0), the solutions are x = (−b ± √(b² − 4ac)) / 2a. The discriminant b² − 4ac tells us whether roots are real and distinct, equal, or complex.', example: 'x² − 5x + 6 = 0 → x = (5 ± √1)/2 → x = 3 or x = 2.' },
+  { term: 'Differentiation', urdu: 'تفریق', subjectId: 'mathematics', chapterTitle: 'Differentiation', definition: 'Differentiation finds the instantaneous rate of change (derivative) of a function. Power rule: d/dx(xⁿ) = nxⁿ⁻¹. Geometrically the derivative at a point is the gradient of the tangent.', example: 'If y = x³, then dy/dx = 3x².' },
+  { term: 'Integration', urdu: 'انtegration', subjectId: 'mathematics', chapterTitle: 'Integration', definition: 'Integration is the reverse of differentiation (antiderivative). ∫xⁿ dx = xⁿ⁺¹/(n+1) + C. Definite integrals give area under a curve.', example: '∫2x dx = x² + C.' },
+  { term: 'Trigonometric identity', urdu: 'مثلثیاتی شناخت', subjectId: 'mathematics', chapterTitle: 'Trigonometric Identities', definition: 'An equation involving trigonometric functions that is true for all values of the angle, e.g. sin²θ + cos²θ = 1, derived from Pythagoras’ theorem.' },
+  { term: 'Algorithm', urdu: 'الگورتھم', subjectId: 'computer-science', chapterTitle: 'Fundamentals of Programming', definition: 'A finite, step-by-step sequence of unambiguous instructions for solving a problem. A good algorithm is correct, finite, efficient and independent of any one programming language.' },
+  { term: 'Binary number system', urdu: 'بائنری نمبر سسٹم', subjectId: 'computer-science', chapterTitle: 'Data Representation', definition: 'A base-2 number system using only digits 0 and 1. Each binary digit is a bit. Computers use binary because electronic components reliably represent two states.', example: 'Decimal 13 = binary 1101 (8 + 4 + 0 + 1).' },
+  { term: 'Variable (programming)', urdu: 'متغیر', subjectId: 'computer-science', chapterTitle: 'Fundamentals of Programming', definition: 'A named storage location whose value can change while a program runs. Its data type (integer, float, string, Boolean) determines what values it can hold and which operations are allowed.' },
+  { term: 'Mean', urdu: 'اوسط', subjectId: 'statistics', chapterTitle: 'Measures of Central Tendency', definition: 'The arithmetic mean is the sum of all observations divided by their count: x̄ = Σx/n. It is sensitive to extreme values, unlike the median.' },
+  { term: 'Standard deviation', urdu: 'معیاری انحراف', subjectId: 'statistics', chapterTitle: 'Measures of Dispersion', definition: 'A measure of spread: the square root of variance. A small standard deviation means data cluster tightly around the mean; a large one means data are widely spread.' },
+  { term: 'Probability', urdu: 'احتمال', subjectId: 'statistics', chapterTitle: 'Probability', definition: 'A number between 0 and 1 expressing how likely an event is: P(E) = number of favourable outcomes / total possible outcomes (for equally likely outcomes).' },
+];
