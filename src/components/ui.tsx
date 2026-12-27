@@ -7,6 +7,7 @@ import {
   Clock, Sparkles, LogOut, Search, Home, Layers, Flag, CreditCard, Database, Bot, Mic,
   type LucideIcon,
 } from 'lucide-react';
+import { FILLED_ICONS } from './icons';
 
 export const ICONS: Record<string, LucideIcon> = {
   leaf: Leaf, sigma: Sigma, atom: Atom, flask: FlaskConical, code: Code2, chart: BarChart3,
@@ -19,6 +20,14 @@ export const ICONS: Record<string, LucideIcon> = {
   home: Home, layers: Layers, flag: Flag, card: CreditCard, db: Database, bot: Bot, mic: Mic,
 };
 export const Icon = ({ n, size = 20, color }: { n: string; size?: number; color?: string }) => {
+  const filled = FILLED_ICONS[n];
+  if (filled) {
+    return (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill={color ?? 'currentColor'} aria-hidden="true" style={{ display: 'inline-block', verticalAlign: 'middle', flex: '0 0 auto' }}>
+        {filled}
+      </svg>
+    );
+  }
   const C = ICONS[n] ?? BookOpen;
   return <C size={size} color={color} />;
 };

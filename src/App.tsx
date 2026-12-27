@@ -191,73 +191,75 @@ export default function App() {
       </header>
 
       <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
-        <aside className={`drawer ${panel}`}>
-          <div className="drawer-head">
-            <span className="drawer-title rail-hide">Menu</span>
-            <button type="button" className="icon-btn rail-show" title="Expand panel" onClick={cyclePanel}><Icon n="layers" size={18} /></button>
-            <button type="button" className="icon-btn rail-hide" title="Collapse panel" onClick={closePanel} style={{ fontSize: 15, lineHeight: 1 }}>✕</button>
+        <aside className={`dpanel ${panel}`}>
+          <div className="dp-head">
+            <span className="dp-title dp-fullonly">Menu</span>
+            <button type="button" className="icon-btn dp-railonly" title="Expand panel" onClick={cyclePanel}><Icon n="layers" size={19} /></button>
+            <button type="button" className="icon-btn dp-fullonly" title="Collapse panel" onClick={closePanel} style={{ fontSize: 15, lineHeight: 1 }}>✕</button>
           </div>
-          <button type="button" className="btn btn-p drawer-newchat" onClick={() => openThread('new')} title="New chat"><Icon n="chat" size={16} /> <span className="dlabel">New chat</span></button>
+          <button type="button" className="dp-new" title="New chat" onClick={() => openThread('new')}><Icon n="pen" size={18} /><span className="dp-label">New chat</span></button>
+          <button type="button" className="dp-item dp-railonly" title="Search chats" onClick={expandAndSearch}><span className="dp-ic"><Icon n="search" size={20} /></span></button>
 
-          <button type="button" className="drawer-nav rail-show" title="Search chats" onClick={expandAndSearch}><Icon n="search" size={19} /></button>
-
-          <div className="drawer-section rail-hide">
-            <div className="drawer-label">History</div>
-            <div style={{ position: 'relative', margin: '0 4px 8px' }}>
-              <input ref={searchRef} className="input drawer-search" placeholder="Search chats…" value={drawerSearch} onChange={(e) => setDrawerSearch(e.target.value)} />
-              <span style={{ position: 'absolute', left: 11, top: 10, color: '#66708A' }}><Icon n="search" size={16} /></span>
+          <div className="dp-sec dp-fullonly">
+            <div className="dp-slabel">History</div>
+            <div className="dp-searchwrap">
+              <span className="dp-searchic"><Icon n="search" size={15} /></span>
+              <input ref={searchRef} className="dp-search" placeholder="Search chats" value={drawerSearch} onChange={(e) => setDrawerSearch(e.target.value)} />
             </div>
-            {histFiltered.length === 0 && <p className="muted small" style={{ padding: '4px 8px' }}>{drawerSearch ? 'No chats match your search.' : 'No chats yet — tap New chat above.'}</p>}
+            {histFiltered.length === 0 && <p className="dp-empty">{drawerSearch ? 'No chats match.' : 'No chats yet.'}</p>}
             {histGroups.map(([label, items]) => (
-              <div key={label} style={{ marginBottom: 10 }}>
-                <div className="drawer-grouplabel">{label}</div>
+              <div key={label} className="dp-group">
+                <div className="dp-glabel">{label}</div>
                 {items.map((t) => (
-                  <div key={t.id} className={`drawer-item ${t.id === activeThreadId ? 'active' : ''}`} title={t.title} onClick={() => openThread(t.id)}>
-                    <span style={{ flex: 1, minWidth: 0 }}>
-                      <span className="drawer-item-title">{t.title}</span>
-                      <span className="muted" style={{ fontSize: 11 }}>{t.subjectId ? subjectName(t.subjectId) : ''}{t.classLevel ? ` · Class ${t.classLevel}` : ''} · {t.messages.length} msgs</span>
+                  <div key={t.id} className={`dp-hitem ${t.id === activeThreadId ? 'active' : ''}`} title={t.title} onClick={() => openThread(t.id)}>
+                    <span className="dp-hmain">
+                      <span className="dp-htitle">{t.title}</span>
+                      <span className="dp-hsub">{t.subjectId ? subjectName(t.subjectId) : ''}{t.classLevel ? ` · Class ${t.classLevel}` : ''} · {t.messages.length} msgs</span>
                     </span>
-                    <button type="button" className="btn btn-ghost btn-sm" style={{ padding: '4px 8px' }} title="Delete chat" onClick={(e) => { e.stopPropagation(); deleteThread(t.id); }}><Icon n="bad" size={13} /></button>
+                    <button type="button" className="dp-del" title="Delete chat" onClick={(e) => { e.stopPropagation(); deleteThread(t.id); }}><Icon n="bad" size={15} /></button>
                   </div>
                 ))}
               </div>
             ))}
           </div>
 
-          <div className="drawer-section">
-            <div className="drawer-label rail-hide">Other options</div>
-            {nav.map((n) => (
-              <button key={n.id} type="button" className={`drawer-nav ${page === n.id ? 'active' : ''}`} onClick={() => ctx.go(n.id)}>
-                <Icon n={n.icon} size={19} /> <span className="dlabel">{n.label}</span>
-                {n.id === 'evaluate' && db.evaluations.some((e) => e.status === 'pending') && <span className="chip rail-hide" style={{ marginLeft: 'auto', background: '#F59E0B', color: '#fff' }}>{db.evaluations.filter((e) => e.status === 'pending').length}</span>}
-                {n.id === 'offline' && queuedCount > 0 && <span className="chip rail-hide" style={{ marginLeft: 'auto', background: '#F59E0B', color: '#fff' }}>{queuedCount}</span>}
-              </button>
-            ))}
+          <div className="dp-sec">
+            <div className="dp-slabel dp-fullonly">Other options</div>
+            <nav className="dp-navlist">
+              {nav.map((n) => (
+                <button key={n.id} type="button" className={`dp-item ${page === n.id ? 'active' : ''}`} title={n.label} onClick={() => ctx.go(n.id)}>
+                  <span className="dp-ic"><Icon n={n.icon} size={20} /></span>
+                  <span className="dp-label">{n.label}</span>
+                  {n.id === 'evaluate' && db.evaluations.some((e) => e.status === 'pending') && <span className="dp-badge dp-fullonly">{db.evaluations.filter((e) => e.status === 'pending').length}</span>}
+                  {n.id === 'offline' && queuedCount > 0 && <span className="dp-badge dp-fullonly">{queuedCount}</span>}
+                </button>
+              ))}
+            </nav>
           </div>
 
-          <div className="drawer-section rail-hide">
-            <div className="drawer-label">Settings</div>
-            <label className="drawer-setrow"><span>Studying class</span>
-              <select className="input" value={contextClass} onChange={(e) => setContextClass(Number(e.target.value))}>{[9, 10, 11, 12].map((c) => <option key={c} value={c}>Class {c}</option>)}</select>
+          <div className="dp-sec dp-fullonly">
+            <div className="dp-slabel">Settings</div>
+            <label className="dp-setrow"><span>Studying class</span>
+              <select value={contextClass} onChange={(e) => setContextClass(Number(e.target.value))}>{[9, 10, 11, 12].map((c) => <option key={c} value={c}>Class {c}</option>)}</select>
             </label>
-            <label className="drawer-setrow"><span>Language</span>
-              <select className="input" value={language} onChange={(e) => ctx.setLanguage(e.target.value as Lang)}>
+            <label className="dp-setrow"><span>Language</span>
+              <select value={language} onChange={(e) => ctx.setLanguage(e.target.value as Lang)}>
                 <option value="en">English</option><option value="roman">Roman Urdu</option><option value="ur">اردو</option>
               </select>
             </label>
-            <button type="button" className="btn btn-ghost btn-sm" style={{ margin: '6px 8px 0' }} title="Reset demo data" onClick={() => { const fresh = resetDB(); setDb(fresh); setActiveThreadId(null); logout(); toast('Demo data reset.'); }}><Icon n="db" size={15} /> Reset demo data</button>
+            <button type="button" className="dp-reset" title="Reset demo data" onClick={() => { const fresh = resetDB(); setDb(fresh); setActiveThreadId(null); logout(); toast('Demo data reset.'); }}><Icon n="db" size={15} /> Reset demo data</button>
           </div>
 
-          <div className="drawer-foot">
-            <div className="user-row" style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '0 4px' }}>
+          <div className="dp-foot">
+            <div className="dp-user">
               <Avatar name={user.name} hue={user.avatarHue} />
-              <div className="dlabel" style={{ minWidth: 0 }}>
-                <div style={{ fontWeight: 700, fontSize: 13.5, color: '#101A35', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{user.name}</div>
-                <div className="small muted">{user.email}{user.authProvider === 'google' && <span className="chip chip-blue" style={{ marginLeft: 6, fontSize: 10, padding: '2px 8px' }}>Google</span>}</div>
-                <div className="small muted">{ROLE_LABEL[user.role]}{user.classLevel ? ` · Class ${user.classLevel}` : ''}</div>
-              </div>
+              <span className="dp-label dp-umeta">
+                <b>{user.name}</b>
+                <small>{user.email}{user.authProvider === 'google' ? ' · Google' : ''}</small>
+                <small>{ROLE_LABEL[user.role]}{user.classLevel ? ` · Class ${user.classLevel}` : ''}</small>
+              </span>
             </div>
-            <button type="button" className="drawer-nav" style={{ marginTop: 10 }} onClick={logout}><Icon n="logout" size={18} /> <span className="dlabel">Log out</span></button>
+            <button type="button" className="dp-item" title="Log out" onClick={logout}><span className="dp-ic"><Icon n="logout" size={19} /></span><span className="dp-label">Log out</span></button>
           </div>
         </aside>
         {panel === 'full' && <div className="drawer-backdrop" onClick={() => setPanel('closed')} />}
