@@ -390,7 +390,99 @@ const C10: Partial<Record<SubjectId, Raw27[]>> = {
   ],
 };
 
-const REAL: Partial<Record<number, Partial<Record<SubjectId, Raw27[]>>>> = { 9: C9, 10: C10 };
+/* ---- Class 11 — real PCTB/PECTAA textbooks (Revised National Curriculum 2023) ----
+   Chapter titles verified Dec 2026 against book listings (ilmkidunya) and PrepSure's
+   reproduction of PECTAA Notification PECTAA/C&C Unit/2026/1239 (6 Nov 2026) for BISE 2027
+   exclusions. Statistics is a real Class 11 BISE subject (9 chapters; no deletions were
+   notified for it). Same session semantics as Classes 9-10. See docs/CLASS11-PUNJAB-2026-27.md. */
+const C11: Partial<Record<SubjectId, Raw27[]>> = {
+  biology: [
+    { t: 'Biodiversity and Classification', topics: ['Biodiversity and classification overview', 'Classification of plants and animals basics', 'Five-kingdom classification'], ex: ['Uniqueness of Archaea', 'Taxonomic hierarchy (1.2) and its table', 'Classification of vertebrates (1.5)', 'Classification of viruses (1.6)', 'Biodiversity (1.7)', 'Species and speciation (1.8)', 'Inquisitive questions (complete section)'] },
+    { t: 'Bacteria and Viruses', nw: true, topics: ['Structure of bacteria', 'Viruses and their replication', 'Bacterial diseases and control'], ex: ['Motility in bacteria (2.3)', 'Bacteria: ecology and diversity (2.5)', 'Importance of bacteria (2.6)', 'Inquisitive questions (complete section)'] },
+    { t: 'Cells and Subcellular Organelles', topics: ['Cell structure and organelles', 'Plasma membrane and transport', 'Cytoskeleton and cell junctions'], ex: ['Cells as the basic unit of life (3.1)', 'Cell theory (3.2)', 'Microscopy (3.3)', 'Techniques to study plasma membrane structure', 'Difference between eukaryotic and prokaryotic cells', 'Inquisitive questions (complete section)'] },
+    { t: 'Molecular Biology', nw: true, topics: ['Nucleic acids: DNA and RNA structure', 'Protein structure and levels of organisation', 'NAD and energy carriers in cells'], ex: ['Biological molecules (4.1)', 'Types of bonds in biology (4.2)', 'Condensation and hydrolysis (4.3)', 'Inquisitive questions (complete section)'] },
+    { t: 'Enzymes', topics: ['Enzyme structure and classification', 'Mechanism of enzyme action', 'Enzyme inhibition'], ex: ['Factors affecting the rate of enzyme action (5.4)', 'Inquisitive questions (complete section)'] },
+    { t: 'Bioenergetics', topics: ['Photosynthesis: light and dark reactions', 'Cellular respiration: glycolysis and the Krebs cycle', 'Oxidative phosphorylation'], ex: ['ATP: the energy currency of the cell', 'Photosynthetic pigments: chlorophylls and accessory pigments', 'Other organic molecules as fuel for cellular respiration', 'Photorespiration (6.3)', 'Inquisitive questions (complete section)'] },
+    { t: 'Structural and Computational Biology', rm: true, topics: ['Macromolecular structures', 'Computational biology basics', 'Structural databases'] },
+    { t: 'Plant Physiology', topics: ['Transpiration and transport in plants', 'Photosynthesis and plant growth', 'Plant responses to stimuli'], ex: ['Nutrition in plants (8.1)', 'Support in plants (8.3)', 'Water potential (8.4)', 'Plant growth regulators', 'Inquisitive questions (complete section)'] },
+    { t: 'Human Digestive System', topics: ['Digestive tract and accessory glands', 'Digestion and absorption', 'Overview of liver functions'], ex: ['Storage and metabolic role of the liver', 'Inquisitive questions (complete section)'] },
+    { t: 'Human Respiratory System', topics: ['Breathing mechanism', 'Gaseous exchange at the alveoli', 'Regulation of breathing'], ex: ['Properties of the respiratory surface', 'Transport of gases (10.2)', 'Otitis media', 'Inquisitive questions (complete section)'] },
+    { t: 'Human Circulatory System', topics: ['Heart structure and the cardiac cycle', 'Blood composition and clotting', 'Regulation of the heartbeat'], ex: ['Blood vessels (11.2)', 'Cardiovascular disorders (11.4)', 'Inquisitive questions (complete section)'] },
+    { t: 'Human Skeletal and Muscular Systems', nw: true, topics: ['Axial and appendicular skeleton', 'Muscular system and movement', 'Joints and locomotion'], ex: ['Bone development', 'Disorders of the skeletal system (12.2)', 'Difference between tetany and tetanus (with boxes)', 'Inquisitive questions (complete section)'] },
+  ],
+  chemistry: [
+    { t: 'Periodic Table and Periodic Properties', topics: ['Periodic trends: atomic radius and ionisation energy', 'Variation of electronegativity', 'Periodic properties within groups'], ex: ['Historical background (1.1)', 'Modern periodic table: main features (1.2)', 'Blocks in the periodic table (1.4)', 'Families in the periodic table (1.5)'] },
+    { t: 'Atomic Structure', topics: ['Bohr model and the hydrogen spectrum basics', 'Quantum numbers', 'Shapes of s and p orbitals'], ex: ['Atomic spectra (2.3.1)', 'Electronic configuration and the periodic table (2.7)', 'Electronic configuration of ions and free radicals (2.8)', 'Electronic configuration and semiconductors (2.9)'] },
+    { t: 'Chemical Bonding', topics: ['Ionic and covalent bonding basics', 'Hybridisation and molecular shapes', 'Metallic bonding'], ex: ['Types of bonding (3.1)', 'Electronegativity and type of bond (3.2)', 'Intermolecular forces (3.3)', 'Bond energy and bond length (3.4)', 'Comparison of ionic, covalent, metallic bonds and intermolecular forces (3.5)'] },
+    { t: 'Stoichiometry', topics: ['Mole concept and molar calculations', 'Balancing chemical equations', 'Concentration units'], ex: ['Limiting and excess reactant (4.7)', 'Importance of stoichiometry in medicine dosage (4.9)'] },
+    { t: 'States and Phases of Matter', nw: true, topics: ['Gases: kinetic theory and gas laws', 'Liquids and intermolecular forces', 'Phase diagrams'], ex: ['Energetics of phase changes (5.10)', 'Solids (5.11)'] },
+    { t: 'Chemical Energetics', topics: ['Exothermic and endothermic reactions', 'Enthalpy changes and Hess’s law', 'Bond enthalpy calculations'], ex: ['Entropy (6.11)', 'Free energy change (6.12)'] },
+    { t: 'Reaction Kinetics', topics: ['Rate of reaction and rate expressions', 'Order and molecularity', 'Energy profiles and catalysts'], ex: ['Determination of rate constant (7.5)', 'Reaction mechanism (7.6)'] },
+    { t: 'Chemical Equilibrium', topics: ['Dynamic equilibrium and Kc', 'Le Chatelier’s principle', 'Solubility equilibria basics'], ex: ['Macroscopic vs microscopic events in equilibrium (8.3)', 'Dynamic equilibrium between physical states (8.4)', 'Conditions for equilibrium (8.5)', 'Relationships between equilibrium constants (8.9)', 'Industrial applications of chemical equilibrium (8.16)'] },
+    { t: 'Acid-Base Chemistry', topics: ['Arrhenius concept and the pH scale', 'Acid–base titrations', 'Buffers basics'], ex: ['Brønsted–Lowry concept (9.1)', 'Lewis concept of acids and bases (9.2)', 'Salt hydrolysis (9.9)', 'Acid–base indicators (9.10)'] },
+    { t: 'Electrochemistry', topics: ['Galvanic cells and cell notation', 'Electrolysis basics', 'Standard electrode potentials'], ex: ['Mass deposited during electrolysis (10.8)', 'Amount of substance produced during electrolysis (10.9)', 'Avogadro constant by the electrolytic method (10.10)', 'Applications of E° values (10.16)', 'Variation of E° with ion concentration (10.17)', 'Nernst equation (10.18)', 'Activity series of metals (10.19)', 'Feasibility of redox reactions (10.20)', 'Winkler method, BOD and DO (10.22)'] },
+    { t: 'Hydrocarbons', topics: ['Alkanes: preparation and reactions', 'Alkenes and alkynes', 'Aromatic hydrocarbons basics'], ex: ['Conjugated dienes (11.9)', 'Isomerism (11.10)', 'Organic redox reactions (11.11)'] },
+    { t: 'Nitrogen and Sulfur', topics: ['Occurrence and extraction of nitrogen', 'Ammonia and its compounds', 'Sulfur and its important compounds'], ex: ['Role of sulfur in organic synthesis (12.12)', 'Sulphuric acid (12.13)'] },
+    { t: 'Halogens', topics: ['Trends in the halogen family', 'Chlorine and the hydrogen halides', 'Uses of halogens'], ex: ['Thermal stabilities of hydrogen halides (13.6)', 'Halide ions as reducing agents (13.7)', 'Halides with silver ion and aqueous ammonia (13.8)', 'Halides with concentrated sulphuric acid (13.9)', 'Chlorine with cold and hot aqueous sodium hydroxide (13.10)'] },
+    { t: 'Atmosphere', nw: true, topics: ['Composition of the atmosphere', 'Greenhouse effect and climate', 'The ozone layer'], ex: ['Air quality, health and monitoring (14.8–14.13)', 'Strategies to reduce air pollution (14.14)', 'Laws and regulations related to the atmosphere (14.15)', 'Economic, social and political issues (14.16)'] },
+    { t: 'Basic Separation Techniques', rm: true, topics: ['Filtration and crystallisation', 'Distillation techniques', 'Chromatography basics'] },
+    { t: 'Lab Safety and Practical Skills', rm: true, topics: ['Laboratory safety rules', 'Basic laboratory techniques', 'Practical skills and measurements'] },
+  ],
+  physics: [
+    { t: 'Measurements', topics: ['Precision and accuracy in measurement', 'Significant figures and uncertainties', 'Scalars and vectors in measurement'], ex: ['Physical quantities and their units (1.1)', 'International system of units (1.2)'] },
+    { t: 'Force and Motion', topics: ['Newton’s laws of motion', 'Equations of motion in one dimension', 'Momentum and collisions in one dimension'], ex: ['Scalars (2.1)', 'Vectors (2.2)', 'Derivation of equations of motion by the graphical method', 'Elastic collision in two dimensions (2.10)', 'Inelastic collision in two dimensions (2.11)', 'Rocket propulsion (2.12)'] },
+    { t: 'Circular and Rotational Motion', topics: ['Uniform circular motion', 'Angular displacement, velocity and acceleration', 'Torque and rotational equilibrium'], ex: ['Applications of centripetal force', 'Flywheel', 'The gyroscope'] },
+    { t: 'Work, Energy and Power', topics: ['Power calculations', 'Conservation of mechanical energy', 'Work done by variable forces'], ex: ['Work done by a constant force (4.1)', 'Kinetic energy (4.5)'] },
+    { t: 'Solids and Fluid Dynamics', nw: true, topics: ['Elasticity and Hooke’s law', 'Fluid flow and Bernoulli’s principle', 'Viscosity and surface tension'], ex: ['Classification of solids (5.1)', 'Determination of Young’s modulus of a wire (5.4)', 'Increase in flow velocity (5.10)', 'Real fluids are viscous fluids (5.15)', 'Superfluids (5.16)'] },
+    { t: 'Heat and Thermodynamics', topics: ['First law of thermodynamics', 'Thermodynamic processes', 'Second law of thermodynamics basics'], ex: ['Assumptions of the kinetic theory of gases (6.1)', 'Heat engine (6.6)'] },
+    { t: 'Waves and Vibrations', topics: ['Simple harmonic motion', 'Oscillations of springs and pendulums', 'Interference of waves'], ex: ['Waves (7.1)', 'Stationary waves and their formation (7.4)', 'Tuning musical instruments'] },
+    { t: 'Physical Optics and Gravitational Waves', nw: true, topics: ['Polarization of light basics', 'Interference and diffraction', 'Gravitational waves'], ex: ['Types of polarization (8.2)', 'Optical activity', 'Space-time distortion and tidal forces'] },
+    { t: 'Electrostatics and Current Electricity', topics: ['Electric field and electric potential', 'Capacitors and capacitance', 'Current electricity and Kirchhoff’s laws'], ex: ['Electric field lines', 'Applications of Gauss’s law', 'Motion of charged particles in a uniform electric field (9.7)', 'Path of a charged particle (9.8)', 'Shielding from an external electric field (9.9)', 'Use of a galvanometer (9.19)'] },
+    { t: 'Electromagnetism', topics: ['Magnetic field due to a current', 'Force on moving charges and conductors', 'Electromagnetic induction'], ex: ['Magnetic flux linkage (10.3)', 'Velocity selector (10.5)', 'Lenz’s law (10.7)'] },
+    { t: 'Special Theory of Relativity', topics: ['Postulates of special relativity', 'Length contraction and time dilation', 'Mass–energy equivalence'], ex: ['Space-time in relativity (11.5)'] },
+    { t: 'Nuclear and Particle Physics', nw: true, topics: ['The atomic nucleus and nuclear forces', 'Radioactivity basics', 'Elementary particles'], ex: ['Conservation laws (12.8)', 'Most of the matter in the observable universe is plasma (12.10)', 'Theories about the forces between the masses of particles (12.11)', 'The Standard Model (12.12)'] },
+  ],
+  mathematics: [
+    { t: 'Complex Numbers', topics: ['Algebra of complex numbers', 'Modulus and argument', 'Quadratic equations with complex roots'], ex: ['Polar form of a complex number (1.4.1) and operations in polar form', 'Complex numbers in the real world (1.5)', 'Exercise 1.5, Q2–22'] },
+    { t: 'Functions and Graphs', topics: ['Types of functions', 'Graphical transformations', 'Inverse and composite functions'], ex: ['Real-life applications of functions (2.5)', 'Exercise 2.2, Q4–5'] },
+    { t: 'Theory of Quadratic Functions', topics: ['Quadratic functions and parabolas', 'Vertex form and maximum/minimum values', 'Discriminant and nature of roots'], ex: ['Real-world problems of quadratic equations and inequalities (3.5)', 'Exercise 3.2, Q2–7'] },
+    { t: 'Matrices and Determinants', topics: ['Matrix operations and types', 'Determinants and their properties', 'Inverse of a matrix'], ex: ['Elementary row operations on a matrix (4.6)', 'Echelon and reduced echelon forms (4.7)', 'Systems of non-homogeneous linear equations (4.8)', 'Systems of homogeneous linear equations (4.9)', 'Applications of matrices in the real world (4.10)', 'Exercise 4.3 (selected questions)'] },
+    { t: 'Partial Fractions', topics: ['Proper and improper rational fractions', 'Partial fractions with distinct linear factors', 'Partial fractions with repeated factors'] },
+    { t: 'Sequences and Series', topics: ['Arithmetic progressions', 'Geometric progressions', 'Sum formulas and infinite series'], ex: ['Arithmetico-geometric progression (6.8)', 'Real-life problems involving sequences and series (6.11)', 'Exercise 6.8 (complete) and Exercise 6.11 (complete)'] },
+    { t: 'Permutations and Combinations', topics: ['Counting principles', 'Permutations and combinations', 'Selections and arrangements'], ex: ['Exercise 7.2: Q6, 9, 11', 'Exercise 7.3: Q9–11', 'Exercise 7.4: Q4–6, 17–18'] },
+    { t: 'Mathematical Induction and Binomial Theorem', rm: true, topics: ['Principle of mathematical induction', 'Binomial theorem and coefficients', 'Applications of induction'] },
+    { t: 'Division of Polynomials', topics: ['Polynomial division', 'Remainder and factor theorems', 'Synthetic division'] },
+    { t: 'Trigonometric Identities', topics: ['Fundamental trigonometric identities', 'Sum and difference formulas', 'Double-angle identities'], ex: ['Triple-angle identities (10.6)', 'Exercise 10.3 (selected) and Exercise 10.4, Q6–10'] },
+    { t: 'Trigonometric Functions and Their Graphs', topics: ['Trigonometric functions and quadrants', 'Periodicity and amplitude', 'Inverse trigonometric functions'], ex: ['Graphs of trigonometric functions: y = sin x, y = cos x, y = tan x (11.4.1–11.4.4)', 'Exercise 11.2 (complete)'] },
+    { t: 'Limit and Continuity', nw: true, topics: ['Limits and continuity basics', 'One-sided limits', 'Limits of algebraic functions'], ex: ['Transcendental functions in real-world limit problems (12.4)', 'Exercise 12.3 (complete)'] },
+    { t: 'Differentiation', nw: true, topics: ['Derivative as rate of change', 'Differentiation rules', 'The chain rule'], ex: ['Applications of differentiation (13.7)', 'Exercise 13.3 (complete)'] },
+    { t: 'Vectors in Space', nw: true, topics: ['Vectors in three dimensions', 'Dot and cross products', 'Equations of lines and planes'], ex: ['Scalar triple product (14.4)', 'Exercise 14.4 (complete)'] },
+  ],
+  'computer-science': [
+    { t: 'Introduction to Software Development', nw: true, topics: ['Software development life cycle', 'Programming paradigms basics', 'Software quality and testing overview'], ex: ['Graphical representation of software systems (1.5)'] },
+    { t: 'Python Programming', topics: ['Python basics: variables and data types', 'Control structures and functions', 'Lists, strings and file handling'], ex: ['Object-oriented programming in Python (2.8)', 'Advanced Python concepts (2.9)', 'Testing and debugging in Python (2.10)'] },
+    { t: 'Algorithms and Problem Solving', topics: ['Algorithm design steps', 'Flowcharts and pseudocode', 'Searching and sorting algorithms'], ex: ['Complexity classes: P, NP, NP-hard and NP-complete (3.3.3)'] },
+    { t: 'Computational Structure', topics: ['Number systems and data representation', 'Logic gates and Boolean algebra', 'Computer organisation basics'] },
+    { t: 'Data Analysis', topics: ['Data collection and cleaning', 'Descriptive statistics for data', 'Visualising data basics'], ex: ['Building statistical models (5.3)', 'Boxplots (5.4.1.5)'] },
+    { t: 'Emerging Technologies', nw: true, topics: ['Cloud computing', 'Internet of Things basics', 'Artificial intelligence applications'], ex: ['Introduction to blockchain technology (6.4)', 'Applications and implications of blockchain (6.5)'] },
+    { t: 'Legal and Ethical Aspects of Computing System', topics: ['Cyber laws and digital rights', 'Ethics in computing', 'Privacy and security awareness'], ex: ['The digital divide and its impacts (7.3)'] },
+    { t: 'Online Research and Digital Literacy', topics: ['Online research strategies', 'Evaluating digital information', 'Digital communication skills'] },
+    { t: 'Entrepreneurship in Digital Age', nw: true, topics: ['Digital business models', 'Online marketing basics', 'Starting a digital venture'], ex: ['Financial concepts for business (9.5)'] },
+  ],
+  statistics: [
+    { t: 'Introduction to Statistics', topics: ['Data and variables', 'Population and sample', 'Branches of statistics'] },
+    { t: 'Representation of Data', topics: ['Frequency tables', 'Graphical representation of data', 'Cumulative frequency curves'] },
+    { t: 'Measures of Location', topics: ['Mean, median and mode', 'Quartiles and percentiles', 'Geometric and harmonic means'] },
+    { t: 'Measures of Dispersion', topics: ['Range and mean deviation', 'Variance and standard deviation', 'Coefficient of variation'] },
+    { t: 'Index Numbers', topics: ['Price index numbers', 'Quantity index numbers', 'Weighted index numbers'] },
+    { t: 'Probability', topics: ['Sample spaces and events', 'Addition and multiplication laws', 'Conditional probability'] },
+    { t: 'Random Variables', topics: ['Discrete and continuous variables', 'Expected value', 'Variance of a random variable'] },
+    { t: 'Probability Distributions', topics: ['Probability distribution functions', 'Properties of distributions', 'Cumulative distribution functions'] },
+    { t: 'Binomial and Hypergeometric Probability Distribution', topics: ['Binomial distribution', 'Hypergeometric distribution', 'Mean and variance of the binomial distribution'] },
+  ],
+};
+
+const REAL: Partial<Record<number, Partial<Record<SubjectId, Raw27[]>>>> = { 9: C9, 10: C10, 11: C11 };
 
 export const SESSIONS = ['2026-27', '2025-26'] as const;
 export type SyllabusSession = (typeof SESSIONS)[number];
@@ -411,6 +503,8 @@ export function buildTextbooks(boardId = 'punjab', session: SyllabusSession = '2
             ? '2026–27 PECTAA New Syllabus — PCTB textbook · BISE 2027 smart syllabus (Notif. 1238)'
             : cls === 10
               ? '2026–27 PECTAA New Syllabus — PCTB textbook · BISE 2027 smart syllabus (Notif. 1266)'
+              : cls === 11
+                ? '2026–27 PECTAA New Syllabus — PCTB textbook · BISE 2027 smart syllabus (Notif. 1239)'
               : '2026–27 PECTAA New Syllabus — Punjab Textbook Board'
           : '2025–26 Punjab Textbook Board',
         publisher: 'Punjab Textbook Board',
@@ -438,7 +532,7 @@ export function buildChapters(textbooks: Textbook[]): Chapter[] {
     // PECTAA 2026–27 smart-syllabus exclusions/removals flagged only for 2026–27.
     const real = REAL[tb.classLevel]?.[tb.subjectId];
     if (real) {
-      const notif = tb.classLevel === 10 ? '1266, 20 Nov 2026' : '1238, 6 Nov 2026';
+      const notif = tb.classLevel === 11 ? '1239, 6 Nov 2026' : tb.classLevel === 10 ? '1266, 20 Nov 2026' : '1238, 6 Nov 2026';
       real.forEach((r, i) => {
         out.push({
           id: `${tb.id}-ch${i + 1}`,
@@ -488,14 +582,14 @@ export function buildChapters(textbooks: Textbook[]): Chapter[] {
 
 /* Key definitions — the tutor's grounded knowledge base (RAG source, PRD §8). */
 export const DEFINITIONS: Definition[] = [
-  { term: 'Newton’s second law', urdu: 'نیوٹن کا دوسرا قانون', subjectId: 'physics', chapterTitle: 'Dynamics', definition: 'The acceleration of an object is directly proportional to the net force acting on it and inversely proportional to its mass. Formula: F = ma, where F is net force (newton), m is mass (kg) and a is acceleration (m/s²).', example: 'A 2 kg trolley pushed with 10 N accelerates at a = F/m = 5 m/s².' },
-  { term: 'Momentum', urdu: 'مومنٹم', subjectId: 'physics', chapterTitle: 'Dynamics', definition: 'Momentum is the product of mass and velocity of a body: p = mv. Its unit is kg·m/s. Total momentum is conserved in collisions when no external force acts.', example: 'A 1.5 kg ball moving at 4 m/s has momentum 6 kg·m/s.' },
+  { term: 'Newton’s second law', urdu: 'نیوٹن کا دوسرا قانون', subjectId: 'physics', chapterTitle: 'Force and Motion', definition: 'The acceleration of an object is directly proportional to the net force acting on it and inversely proportional to its mass. Formula: F = ma, where F is net force (newton), m is mass (kg) and a is acceleration (m/s²).', example: 'A 2 kg trolley pushed with 10 N accelerates at a = F/m = 5 m/s².' },
+  { term: 'Momentum', urdu: 'مومنٹم', subjectId: 'physics', chapterTitle: 'Force and Motion', definition: 'Momentum is the product of mass and velocity of a body: p = mv. Its unit is kg·m/s. Total momentum is conserved in collisions when no external force acts.', example: 'A 1.5 kg ball moving at 4 m/s has momentum 6 kg·m/s.' },
   { term: 'Work', urdu: 'کام', subjectId: 'physics', chapterTitle: 'Work, Energy and Power', definition: 'Work is done when a force causes displacement along its direction: W = F × d × cosθ. Unit is the joule (J).', example: 'Lifting a 10 N load by 2 m does 20 J of work.' },
   { term: 'Ohm’s law', urdu: 'اوم کا قانون', subjectId: 'physics', chapterTitle: 'Electricity', definition: 'For a conductor at constant temperature, the current through it is directly proportional to the potential difference across it: V = IR. Resistance R is measured in ohms (Ω).' },
-  { term: 'Acceleration', urdu: 'اسراع', subjectId: 'physics', chapterTitle: 'Kinematics', definition: 'Acceleration is the rate of change of velocity: a = (v − u)/t. Unit is m/s².' },
+  { term: 'Acceleration', urdu: 'اسراع', subjectId: 'physics', chapterTitle: 'Force and Motion', definition: 'Acceleration is the rate of change of velocity: a = (v − u)/t. Unit is m/s².' },
   { term: 'Kinetic energy', urdu: 'حرکی توانائی', subjectId: 'physics', chapterTitle: 'Work, Energy and Power', definition: 'Energy possessed by a moving body: Ek = ½mv². Unit is the joule.', example: 'A 2 kg object at 3 m/s has Ek = ½×2×9 = 9 J.' },
-  { term: 'Pressure', urdu: 'دباؤ', subjectId: 'physics', chapterTitle: 'Mechanical Properties of Matter', definition: 'Pressure is force per unit area: P = F/A. Its SI unit is the pascal (Pa). Liquids exert pressure that increases with depth.' },
-  { term: 'Mole', urdu: 'مول', subjectId: 'chemistry', chapterTitle: 'Basic Concepts', definition: 'One mole is the amount of substance containing 6.022×10²³ particles (Avogadro’s number). Molar mass in grams numerically equals relative formula mass.', example: '180 g of glucose (M = 180 g/mol) is exactly 1 mole.' },
+  { term: 'Pressure', urdu: 'دباؤ', subjectId: 'physics', chapterTitle: 'Solids and Fluid Dynamics', definition: 'Pressure is force per unit area: P = F/A. Its SI unit is the pascal (Pa). Liquids exert pressure that increases with depth.' },
+  { term: 'Mole', urdu: 'مول', subjectId: 'chemistry', chapterTitle: 'Stoichiometry', definition: 'One mole is the amount of substance containing 6.022×10²³ particles (Avogadro’s number). Molar mass in grams numerically equals relative formula mass.', example: '180 g of glucose (M = 180 g/mol) is exactly 1 mole.' },
   { term: 'Covalent bond', urdu: 'اشتراکی بندھن', subjectId: 'chemistry', chapterTitle: 'Chemical Bonding', definition: 'A bond formed by sharing a pair of electrons between two atoms. Examples: H₂, CH₄ and H₂O. Covalent compounds generally have low melting points and do not conduct electricity.' },
   { term: 'Ionic bond', urdu: 'آئنک بندھن', subjectId: 'chemistry', chapterTitle: 'Chemical Bonding', definition: 'A bond formed by complete transfer of electrons from a metal to a non-metal, producing oppositely charged ions. Ionic compounds have high melting points and conduct electricity when molten or dissolved.' },
   { term: 'Acid', urdu: 'تیزاب', subjectId: 'chemistry', chapterTitle: 'Salts', definition: 'An acid is a substance that produces H⁺ ions in aqueous solution (Arrhenius definition) or donates a proton (Brønsted–Lowry). Acids turn blue litmus red and have pH below 7.' },
@@ -505,14 +599,14 @@ export const DEFINITIONS: Definition[] = [
   { term: 'Enzyme', urdu: 'انزائم', subjectId: 'biology', chapterTitle: 'Enzymes', definition: 'Enzymes are biological catalysts, mostly proteins, that speed up reactions by lowering activation energy. They are specific to their substrate and work best at an optimum temperature and pH.' },
   { term: 'Photosynthesis', urdu: 'ضوائی ترکیب', subjectId: 'biology', chapterTitle: 'Bioenergetics', definition: 'The process by which green plants convert light energy, water and carbon dioxide into glucose and oxygen: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂. It takes place in chloroplasts.', example: 'The oxygen we breathe comes mainly from photosynthesis in plants and phytoplankton.' },
   { term: 'Mitosis', urdu: 'مائٹوسس', subjectId: 'biology', chapterTitle: 'Cell Cycle', definition: 'Cell division producing two genetically identical daughter cells, used for growth and repair. Main stages: prophase, metaphase, anaphase and telophase.' },
-  { term: 'DNA', urdu: 'ڈی این اے', subjectId: 'biology', chapterTitle: 'Genetics', definition: 'Deoxyribonucleic acid is the double-helix molecule carrying genetic instructions. Its sequence of bases (A, T, C, G) codes for proteins through transcription and translation.' },
-  { term: 'Quadratic formula', urdu: 'دو درجے کا فارمولا', subjectId: 'mathematics', chapterTitle: 'Quadratic Equations', definition: 'For ax² + bx + c = 0 (a ≠ 0), the solutions are x = (−b ± √(b² − 4ac)) / 2a. The discriminant b² − 4ac tells us whether roots are real and distinct, equal, or complex.', example: 'x² − 5x + 6 = 0 → x = (5 ± √1)/2 → x = 3 or x = 2.' },
+  { term: 'DNA', urdu: 'ڈی این اے', subjectId: 'biology', chapterTitle: 'Inheritance', definition: 'Deoxyribonucleic acid is the double-helix molecule carrying genetic instructions. Its sequence of bases (A, T, C, G) codes for proteins through transcription and translation.' },
+  { term: 'Quadratic formula', urdu: 'دو درجے کا فارمولا', subjectId: 'mathematics', chapterTitle: 'Theory of Quadratic Functions', definition: 'For ax² + bx + c = 0 (a ≠ 0), the solutions are x = (−b ± √(b² − 4ac)) / 2a. The discriminant b² − 4ac tells us whether roots are real and distinct, equal, or complex.', example: 'x² − 5x + 6 = 0 → x = (5 ± √1)/2 → x = 3 or x = 2.' },
   { term: 'Differentiation', urdu: 'تفریق', subjectId: 'mathematics', chapterTitle: 'Differentiation', definition: 'Differentiation finds the instantaneous rate of change (derivative) of a function. Power rule: d/dx(xⁿ) = nxⁿ⁻¹. Geometrically the derivative at a point is the gradient of the tangent.', example: 'If y = x³, then dy/dx = 3x².' },
   { term: 'Integration', urdu: 'انtegration', subjectId: 'mathematics', chapterTitle: 'Integration', definition: 'Integration is the reverse of differentiation (antiderivative). ∫xⁿ dx = xⁿ⁺¹/(n+1) + C. Definite integrals give area under a curve.', example: '∫2x dx = x² + C.' },
   { term: 'Trigonometric identity', urdu: 'مثلثیاتی شناخت', subjectId: 'mathematics', chapterTitle: 'Trigonometric Identities', definition: 'An equation involving trigonometric functions that is true for all values of the angle, e.g. sin²θ + cos²θ = 1, derived from Pythagoras’ theorem.' },
-  { term: 'Algorithm', urdu: 'الگورتھم', subjectId: 'computer-science', chapterTitle: 'Fundamentals of Programming', definition: 'A finite, step-by-step sequence of unambiguous instructions for solving a problem. A good algorithm is correct, finite, efficient and independent of any one programming language.' },
+  { term: 'Algorithm', urdu: 'الگورتھم', subjectId: 'computer-science', chapterTitle: 'Python Programming', definition: 'A finite, step-by-step sequence of unambiguous instructions for solving a problem. A good algorithm is correct, finite, efficient and independent of any one programming language.' },
   { term: 'Binary number system', urdu: 'بائنری نمبر سسٹم', subjectId: 'computer-science', chapterTitle: 'Data Representation', definition: 'A base-2 number system using only digits 0 and 1. Each binary digit is a bit. Computers use binary because electronic components reliably represent two states.', example: 'Decimal 13 = binary 1101 (8 + 4 + 0 + 1).' },
-  { term: 'Variable (programming)', urdu: 'متغیر', subjectId: 'computer-science', chapterTitle: 'Fundamentals of Programming', definition: 'A named storage location whose value can change while a program runs. Its data type (integer, float, string, Boolean) determines what values it can hold and which operations are allowed.' },
+  { term: 'Variable (programming)', urdu: 'متغیر', subjectId: 'computer-science', chapterTitle: 'Python Programming', definition: 'A named storage location whose value can change while a program runs. Its data type (integer, float, string, Boolean) determines what values it can hold and which operations are allowed.' },
   { term: 'Mean', urdu: 'اوسط', subjectId: 'statistics', chapterTitle: 'Measures of Central Tendency', definition: 'The arithmetic mean is the sum of all observations divided by their count: x̄ = Σx/n. It is sensitive to extreme values, unlike the median.' },
   { term: 'Standard deviation', urdu: 'معیاری انحراف', subjectId: 'statistics', chapterTitle: 'Measures of Dispersion', definition: 'A measure of spread: the square root of variance. A small standard deviation means data cluster tightly around the mean; a large one means data are widely spread.' },
   { term: 'Probability', urdu: 'احتمال', subjectId: 'statistics', chapterTitle: 'Probability', definition: 'A number between 0 and 1 expressing how likely an event is: P(E) = number of favourable outcomes / total possible outcomes (for equally likely outcomes).' },

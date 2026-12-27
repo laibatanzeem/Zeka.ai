@@ -228,3 +228,81 @@ describe('Class 10 real PCTB textbooks + PECTAA 2026–27 smart syllabus (Notif.
     expect(tb?.edition).toContain('Notif. 1266');
   });
 });
+
+describe('Class 11 real PCTB textbooks + PECTAA 2026–27 smart syllabus (Notif. 1239)', () => {
+  const db = seedDB();
+  const chs = (sub: string, session: string) =>
+    db.chapters.filter((c) => c.textbookId === `punjab-${session}-11-${sub}`).sort((a, b) => a.number - b.number);
+  const titles = (sub: string, session: string) => chs(sub, session).map((c) => c.title);
+
+  it('real book structures: Bio 12, Chem 16, Phy 12, Math 14, CS 9, Stats 9', () => {
+    expect(chs('biology', '2026-27')).toHaveLength(12);
+    expect(titles('biology', '2026-27')[0]).toBe('Biodiversity and Classification');
+    expect(titles('biology', '2026-27')[11]).toBe('Human Skeletal and Muscular Systems');
+    expect(chs('chemistry', '2026-27')).toHaveLength(16);
+    expect(titles('chemistry', '2026-27')[0]).toBe('Periodic Table and Periodic Properties');
+    expect(titles('chemistry', '2026-27')[15]).toBe('Lab Safety and Practical Skills');
+    expect(chs('physics', '2026-27')).toHaveLength(12);
+    expect(titles('physics', '2026-27')[0]).toBe('Measurements');
+    expect(titles('physics', '2026-27')[11]).toBe('Nuclear and Particle Physics');
+    expect(chs('mathematics', '2026-27')).toHaveLength(14);
+    expect(titles('mathematics', '2026-27')[0]).toBe('Complex Numbers');
+    expect(titles('mathematics', '2026-27')[13]).toBe('Vectors in Space');
+    expect(chs('computer-science', '2026-27')).toHaveLength(9);
+    expect(titles('computer-science', '2026-27')[5]).toBe('Emerging Technologies');
+    expect(chs('statistics', '2026-27')).toHaveLength(9);
+    expect(titles('statistics', '2026-27')[2]).toBe('Measures of Location');
+  });
+
+  it('2026–27 removals per Notif. 1239: Bio Ch.7, Chem Ch.15–16, Math Unit 8; none in Phy/CS/Stats', () => {
+    expect(chs('biology', '2026-27')[6].removedFromExam).toBe(true); // Structural and Computational Biology
+    const chem = chs('chemistry', '2026-27');
+    expect(chem[14].removedFromExam).toBe(true); // Basic Separation Techniques
+    expect(chem[15].removedFromExam).toBe(true); // Lab Safety and Practical Skills
+    expect(chs('mathematics', '2026-27')[7].removedFromExam).toBe(true); // Mathematical Induction and Binomial Theorem
+    for (const sub of ['physics', 'computer-science', 'statistics']) {
+      expect(chs(sub, '2026-27').every((c) => !c.removedFromExam)).toBe(true);
+    }
+  });
+
+  it('2026–27 exclusions flagged; unaffected chapters/subjects carry none', () => {
+    expect(chs('biology', '2026-27')[5].excludedTopics).toContain('Photorespiration (6.3)');
+    expect(chs('chemistry', '2026-27')[2].excludedTopics).toContain('Intermolecular forces (3.3)');
+    expect(chs('physics', '2026-27')[9].excludedTopics).toContain('Lenz’s law (10.7)');
+    expect(chs('mathematics', '2026-27')[10].excludedTopics).toContain('Graphs of trigonometric functions: y = sin x, y = cos x, y = tan x (11.4.1–11.4.4)');
+    expect(chs('computer-science', '2026-27')[4].excludedTopics).toContain('Building statistical models (5.3)');
+    expect(chs('mathematics', '2026-27')[4].excludedTopics).toBeUndefined(); // Partial Fractions kept in full
+    expect(chs('mathematics', '2026-27')[8].excludedTopics).toBeUndefined(); // Division of Polynomials kept in full
+    expect(chs('computer-science', '2026-27')[3].excludedTopics).toBeUndefined(); // Computational Structure
+    expect(chs('computer-science', '2026-27')[7].excludedTopics).toBeUndefined(); // Online Research and Digital Literacy
+    // No deletions were notified for Statistics Class 11 — full book examinable.
+    expect(chs('statistics', '2026-27').every((c) => !c.excludedTopics && !c.removedFromExam)).toBe(true);
+  });
+
+  it('2025–26 books carry the same structure without any flags', () => {
+    for (const sub of ['biology', 'chemistry', 'physics', 'mathematics', 'computer-science', 'statistics']) {
+      expect(titles(sub, '2025-26')).toEqual(titles(sub, '2026-27'));
+      expect(chs(sub, '2025-26').every((c) => !c.removedFromExam && !c.excludedTopics)).toBe(true);
+    }
+  });
+
+  it('every Class 11 chapter has topics with outcomes; bank questions attach for all six subjects', () => {
+    for (const sub of ['biology', 'chemistry', 'physics', 'mathematics', 'computer-science', 'statistics']) {
+      for (const ch of chs(sub, '2026-27')) {
+        expect(ch.topics.length, ch.title).toBeGreaterThanOrEqual(2);
+        for (const t of ch.topics) expect(t.outcomes.length).toBeGreaterThanOrEqual(2);
+      }
+      expect(db.questions.some((q) => q.classLevel === 11 && q.chapterId && q.subjectId === sub), sub).toBe(true);
+    }
+  });
+
+  it('Class 11 Statistics is the real BISE subject (not the 9/10 bridge) and cites Notif. 1239', () => {
+    const st = chs('statistics', '2026-27');
+    expect(st[0].revisedNote).toContain('1239');
+    expect(st[0].revisedNote).not.toContain('not a separate');
+    const tb = db.textbooks.find((t) => t.id === 'punjab-2026-27-11-statistics');
+    expect(tb?.edition).toContain('Notif. 1239');
+    const bioTb = db.textbooks.find((t) => t.id === 'punjab-2026-27-11-biology');
+    expect(bioTb?.edition).toContain('Notif. 1239');
+  });
+});

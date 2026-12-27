@@ -33,7 +33,7 @@ describe('test generation from ANY chapter (user-reported gap)', () => {
   });
 
   it('generated rubric questions carry usable keyword rubrics for typed scoring', () => {
-    const qs = makeGenerated(db, { classLevel: 11, subjectId: 'physics', chapterTitles: ['Thermodynamics'], type: 'short', count: 2 });
+    const qs = makeGenerated(db, { classLevel: 11, subjectId: 'physics', chapterTitles: ['Heat and Thermodynamics'], type: 'short', count: 2 });
     expect(qs.length).toBe(2);
     for (const q of qs) expect(q.rubric.length).toBeGreaterThanOrEqual(3);
   });
