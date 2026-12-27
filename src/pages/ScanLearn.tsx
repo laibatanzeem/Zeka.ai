@@ -120,6 +120,7 @@ export default function ScanLearnPage(ctx: AppCtx) {
       <SectionTitle
         title="Scan & Learn — photo to lesson + test"
         sub="Photograph a textbook page, upload a PDF/notes, and Zekâ breaks the lesson down, teaches it step by step, and creates MCQs + short/conceptual/long questions from YOUR material. OCR runs on your device — photos never leave it."
+        right={<span style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><button className="btn btn-p" onClick={() => cameraRef.current?.click()}>📷 Take photo</button><button className="btn btn-ghost" onClick={() => fileRef.current?.click()}><Icon n="download" size={16} /> Upload page / PDF</button></span>}
       />
 
       <div className="grid" style={{ gridTemplateColumns: '0.92fr 1.08fr', alignItems: 'start' }}>

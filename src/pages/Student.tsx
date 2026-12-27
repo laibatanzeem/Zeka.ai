@@ -34,6 +34,7 @@ export function StudentDashboard(ctx: AppCtx) {
             <button className="btn btn-p" onClick={() => ctx.go('tutor')}><Icon n="chat" size={17} /> Ask AI Tutor</button>
             <button className="btn" style={{ background: 'rgba(255,255,255,.12)', color: '#fff' }} onClick={() => ctx.go('practice')}><Icon n="clip" size={17} /> Practice MCQs</button>
             <button className="btn" style={{ background: 'rgba(255,255,255,.12)', color: '#fff' }} onClick={() => ctx.go('learn')}><Icon n="book" size={17} /> Continue Learning</button>
+            <button className="btn" style={{ background: '#fff', color: '#101A35' }} onClick={() => ctx.go('scan')}><Icon n="present" size={17} /> 📷 Scan a book page</button>
           </div>
         </div>
       </div>
@@ -131,7 +132,7 @@ export function LearnPage(ctx: AppCtx) {
   return (
     <div className="fadein">
       <SectionTitle title="Learn" sub="Textbook-aligned chapters and topics. Nothing is hard-coded — open a subject to see its board structure."
-        right={<button className="btn btn-p btn-sm" onClick={downloadPack}><Icon n="download" size={16} /> Download offline pack</button>} />
+        right={<span style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><button className="btn btn-navy btn-sm" onClick={() => ctx.go('scan')}><Icon n="present" size={15} /> 📷 Scan a page instead</button><button className="btn btn-p btn-sm" onClick={downloadPack}><Icon n="download" size={16} /> Download offline pack</button></span>} />
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
         {[9, 10, 11, 12].map((c) => <button key={c} className={`tab ${cls === c ? 'active' : ''}`} onClick={() => ctx.setContextClass(c)}>Class {c}</button>)}
       </div>

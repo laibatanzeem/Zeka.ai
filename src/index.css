@@ -54,7 +54,8 @@ label.flabel{display:block;font-size:12px;font-weight:700;color:var(--muted);mar
 
 .grid{display:grid;gap:18px}
 .g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
-@media(max-width:900px){.g2,.g3,.g4{grid-template-columns:1fr}.sidebar{display:none}.main-wrap{padding:16px}}
+.mobile-menu-btn{display:none!important}
+@media(max-width:900px){.g2,.g3,.g4{grid-template-columns:1fr}.sidebar{display:none}.main-wrap{padding:16px}.mobile-menu-btn{display:inline-flex!important}}
 
 .stat-num{font-size:30px;font-weight:800;line-height:1}
 .bar{height:10px;border-radius:99px;background:#E8ECF6;overflow:hidden}

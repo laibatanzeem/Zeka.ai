@@ -175,7 +175,7 @@ export default function App() {
       {sidebar}
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
         <div className="topbar">
-          <button className="btn btn-ghost btn-sm" style={{ display: 'none' }} id="menuBtn" onClick={() => setMobileNav(!mobileNav)}><Icon n="layers" size={17} /></button>
+          <button className="btn btn-ghost btn-sm mobile-menu-btn" id="menuBtn" onClick={() => setMobileNav(!mobileNav)}><Icon n="layers" size={17} /></button>
           <b style={{ fontSize: 15 }}>{NAV.find((n) => n.id === page)?.label ?? 'Zekâ AI'}</b>
           <span style={{ flex: 1 }} />
           <span className="chip chip-blue">Punjab Board</span>

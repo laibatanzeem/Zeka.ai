@@ -28,6 +28,7 @@ export function TeacherDashboard(ctx: AppCtx) {
             <button className="btn btn-p" onClick={() => ctx.go('paper')}><Icon n="file" size={17} /> Generate paper</button>
             <button className="btn" style={{ background: 'rgba(255,255,255,.12)', color: '#fff' }} onClick={() => ctx.go('lesson')}><Icon n="pen" size={17} /> Lesson planner</button>
             <button className="btn" style={{ background: 'rgba(255,255,255,.12)', color: '#fff' }} onClick={() => ctx.go('evaluate')}><Icon n="checkclip" size={17} /> Evaluate answers{pending ? ` (${pending})` : ''}</button>
+            <button className="btn" style={{ background: '#fff', color: '#101A35' }} onClick={() => ctx.go('scan')}><Icon n="present" size={17} /> 📷 Scan a page</button>
           </div>
         </div>
       </div>
