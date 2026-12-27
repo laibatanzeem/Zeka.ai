@@ -24,7 +24,7 @@ export function seedDB(): DB {
   const tbMap = new Map(textbooks.map((t) => [t.id, { classLevel: t.classLevel, subjectId: t.subjectId, title: '', textbookId: t.id }]));
   const questions = attachChapterIds(buildQuestions([], tbMap), chapters, textbooks);
 
-  const inst: Institution = { id: 'inst-ggc', name: 'Government Graduate College, Gujrat', city: 'Gujrat, Punjab', boardId: 'punjab', session: '2026–27', plan: 'School Pro', createdAt: new Date().toISOString() };
+  const inst: Institution = { id: 'inst-ggc', name: 'Government Graduate College, Gujrat', city: 'Gujrat, Punjab', boardId: 'punjab', session: '2026–27', plan: 'Institution Pro', createdAt: new Date().toISOString() };
 
   return {
     boards: BOARDS,
@@ -38,7 +38,6 @@ export function seedDB(): DB {
       { id: 'u-student2', name: 'Bilal Ahmed', email: 'bilal@zeka.ai', passwordHash: hashPassword('demo1234'), role: 'student', boardId: 'punjab', classLevel: 10, section: 'B', institutionId: inst.id, language: 'roman', avatarHue: 262, active: true, createdAt: new Date().toISOString() },
       { id: 'u-student3', name: 'Fatima Noor', email: 'fatima@zeka.ai', passwordHash: hashPassword('demo1234'), role: 'student', boardId: 'punjab', classLevel: 12, section: 'A', institutionId: inst.id, language: 'ur', avatarHue: 160, active: true, createdAt: new Date().toISOString() },
       { id: 'u-teacher', name: 'Dr. Sana Tariq', email: 'teacher@zeka.ai', passwordHash: hashPassword('demo1234'), role: 'teacher', boardId: 'punjab', institutionId: inst.id, language: 'en', avatarHue: 280, active: true, createdAt: new Date().toISOString() },
-      { id: 'u-school', name: 'Principal Office', email: 'school@zeka.ai', passwordHash: hashPassword('demo1234'), role: 'school_admin', boardId: 'punjab', institutionId: inst.id, language: 'en', avatarHue: 200, active: true, createdAt: new Date().toISOString() },
       { id: 'u-admin', name: 'Platform Admin', email: 'admin@zeka.ai', passwordHash: hashPassword('demo1234'), role: 'platform_admin', boardId: 'punjab', language: 'en', avatarHue: 20, active: true, createdAt: new Date().toISOString() },
     ],
     attempts: [],
@@ -65,7 +64,7 @@ export function seedDB(): DB {
     subscriptions: [
       { id: 'sub-1', ownerLabel: 'Ayesha Khan (Student Free)', plan: 'Free + limited cloud AI', status: 'active', seats: 1 },
       { id: 'sub-2', ownerLabel: 'Dr. Sana Tariq (Teacher)', plan: 'Teacher Premium', status: 'active', seats: 1 },
-      { id: 'sub-3', ownerLabel: 'Government Graduate College, Gujrat', plan: 'School Pro', status: 'active', seats: 850 },
+      { id: 'sub-3', ownerLabel: 'Government Graduate College, Gujrat', plan: 'Institution Pro', status: 'active', seats: 850 },
     ],
   };
 }
@@ -107,6 +106,17 @@ export function loadDB(): DB {
             db.textbooks.forEach((t) => { if (t.id.startsWith(`punjab-2026-27-${cls}-`) && t.classLevel === cls) t.edition = edition26; });
             saveDB(db);
           }
+        }
+        // Zekâ Schools removed (Dec 2026): purge legacy school_admin accounts from
+        // existing installs and clear a stale session that pointed at one.
+        const beforeUsers = db.users.length;
+        db.users = db.users.filter((u) => (u as unknown as { role: string }).role !== 'school_admin');
+        if (db.users.length !== beforeUsers) {
+          try {
+            const sid = localStorage.getItem('zeka_session_v1');
+            if (sid && !db.users.some((u) => u.id === sid)) localStorage.removeItem('zeka_session_v1');
+          } catch { /* ignore */ }
+          saveDB(db);
         }
         return db;
       }

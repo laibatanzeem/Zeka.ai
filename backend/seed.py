@@ -21,7 +21,6 @@ if not db.query(models.Institution).filter_by(id=inst.id).first():
 demo = [
     ("u-student", "Ayesha Khan", "student@zeka.ai", "student", 11, "A"),
     ("u-teacher", "Dr. Sana Tariq", "teacher@zeka.ai", "teacher", None, None),
-    ("u-school", "Principal Office", "school@zeka.ai", "school_admin", None, None),
     ("u-admin", "Platform Admin", "admin@zeka.ai", "platform_admin", None, None),
 ]
 for uid_, name, email, role, cls, sec in demo:
@@ -46,5 +45,5 @@ for term, ur, definition, ex, subj, ch in defs:
         db.add(models.Definition(term=term, urdu=ur, definition=definition, example=ex, subject_id=subj, chapter_title=ch))
 
 db.commit()
-print("Seeded. Demo logins: student@zeka.ai / teacher@zeka.ai / school@zeka.ai / admin@zeka.ai (password demo1234)")
+print("Seeded. Demo logins: student@zeka.ai / teacher@zeka.ai / admin@zeka.ai (password demo1234)")
 db.close()

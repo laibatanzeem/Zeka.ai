@@ -282,7 +282,6 @@ export function AdminPage(ctx: AppCtx) {
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 14 }}>
             <span className="chip">Student: Free + limited cloud AI → Premium tutoring</span>
             <span className="chip">Teacher: advanced generation + higher limits</span>
-            <span className="chip">School: institutional licensing + analytics</span>
           </div>
         </div>
       )}

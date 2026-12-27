@@ -2,7 +2,7 @@ import React from 'react';
 import {
   Leaf, Sigma, Atom, FlaskConical, Code2, BarChart3, GraduationCap, Presentation,
   Building2, BrainCircuit, LayoutDashboard, BookOpen, MessageSquareText, ClipboardList,
-  TrendingUp, Download, School, FileText, PenLine, ClipboardCheck, Users, Settings,
+  TrendingUp, Download, FileText, PenLine, ClipboardCheck, Users, Settings,
   ShieldCheck, Wifi, WifiOff, ChevronRight, CheckCircle2, XCircle, AlertTriangle,
   Clock, Sparkles, LogOut, Search, Home, Layers, Flag, CreditCard, Database, Bot, Mic,
   type LucideIcon,
@@ -13,7 +13,7 @@ export const ICONS: Record<string, LucideIcon> = {
   leaf: Leaf, sigma: Sigma, atom: Atom, flask: FlaskConical, code: Code2, chart: BarChart3,
   grad: GraduationCap, present: Presentation, building: Building2, brain: BrainCircuit,
   dash: LayoutDashboard, book: BookOpen, chat: MessageSquareText, clip: ClipboardList,
-  trend: TrendingUp, download: Download, school: School, file: FileText, pen: PenLine,
+  trend: TrendingUp, download: Download, file: FileText, pen: PenLine,
   checkclip: ClipboardCheck, users: Users, settings: Settings, shield: ShieldCheck,
   wifi: Wifi, wifioff: WifiOff, chev: ChevronRight, ok: CheckCircle2, bad: XCircle,
   warn: AlertTriangle, clock: Clock, spark: Sparkles, logout: LogOut, search: Search,

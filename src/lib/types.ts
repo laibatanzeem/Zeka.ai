@@ -1,6 +1,6 @@
 /* Zekâ AI — domain types (PRD §3.3 curriculum hierarchy, §10 roles) */
 
-export type Role = 'student' | 'teacher' | 'school_admin' | 'platform_admin';
+export type Role = 'student' | 'teacher' | 'platform_admin';
 export type Lang = 'en' | 'ur' | 'roman';
 
 export interface User {

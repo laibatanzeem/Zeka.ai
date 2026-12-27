@@ -3,7 +3,6 @@ import Landing from './pages/Landing';
 import { LearnPage, OfflinePage, PracticePage, ProgressPage, StudentDashboard } from './pages/Student';
 import TutorPage from './pages/TutorChat';
 import { EvaluatePage, LessonPage, PaperPage, TeacherDashboard } from './pages/Teacher';
-import { SchoolPage } from './pages/SchoolAdmin';
 import ScanLearnPage from './pages/ScanLearn';
 import { AdminPage } from './pages/Admin';
 import { Avatar, Icon, ZMark } from './components/ui';
@@ -16,7 +15,7 @@ const SESSION_KEY = 'zeka_session_v1';
 
 interface NavItem { id: string; label: string; icon: string; roles: Role[] }
 const NAV: NavItem[] = [
-  { id: 'dashboard', label: 'Dashboard', icon: 'dash', roles: ['student', 'teacher', 'school_admin', 'platform_admin'] },
+  { id: 'dashboard', label: 'Dashboard', icon: 'dash', roles: ['student', 'teacher', 'platform_admin'] },
   { id: 'learn', label: 'Zekâ Learn', icon: 'book', roles: ['student'] },
   { id: 'tutor', label: 'AI Tutor', icon: 'chat', roles: ['student', 'teacher'] },
   { id: 'practice', label: 'Practice Lab', icon: 'clip', roles: ['student'] },
@@ -26,11 +25,10 @@ const NAV: NavItem[] = [
   { id: 'lesson', label: 'Lesson Planner', icon: 'pen', roles: ['teacher'] },
   { id: 'paper', label: 'Paper Generator', icon: 'file', roles: ['teacher'] },
   { id: 'evaluate', label: 'Evaluate Answers', icon: 'checkclip', roles: ['teacher'] },
-  { id: 'school', label: 'Zekâ Schools', icon: 'building', roles: ['school_admin', 'teacher'] },
   { id: 'admin', label: 'Platform Admin', icon: 'shield', roles: ['platform_admin'] },
 ];
 
-const ROLE_LABEL: Record<Role, string> = { student: 'Student', teacher: 'Teacher', school_admin: 'School Admin', platform_admin: 'Platform Admin' };
+const ROLE_LABEL: Record<Role, string> = { student: 'Student', teacher: 'Teacher', platform_admin: 'Platform Admin' };
 
 function threadGroup(iso: string): string {
   const d = new Date(iso); const now = new Date();
@@ -146,7 +144,6 @@ export default function App() {
       case 'dashboard':
         if (user.role === 'student') return <StudentDashboard {...ctx} />;
         if (user.role === 'teacher') return <TeacherDashboard {...ctx} />;
-        if (user.role === 'school_admin') return <SchoolPage {...ctx} />;
         return <AdminPage {...ctx} />;
       case 'learn': return <LearnPage {...ctx} />;
       case 'tutor': return <TutorPage {...ctx} />;
@@ -157,7 +154,6 @@ export default function App() {
       case 'lesson': return <LessonPage {...ctx} />;
       case 'paper': return <PaperPage {...ctx} />;
       case 'evaluate': return <EvaluatePage {...ctx} />;
-      case 'school': return <SchoolPage {...ctx} />;
       case 'admin': return <AdminPage {...ctx} />;
       default: return <StudentDashboard {...ctx} />;
     }

@@ -1,18 +1,17 @@
 # Zekâ AI — AI Education Ecosystem
 
-**One connected education ecosystem** for students, teachers and schools: curriculum-aligned AI tutoring,
-an examination & practice lab, teacher productivity tools, school management, and offline learning —
+**One connected education ecosystem** for students and teachers: curriculum-aligned AI tutoring,
+an examination & practice lab, teacher productivity tools, and offline learning —
 built to the **Master PRD v1.0** (December 2026, initial market Pakistan, Punjab Board Classes 9–12).
 
 Brand: Midnight Navy `#101A35` · Electric Blue `#4169F5` · Violet `#7657E8` · Soft White `#F7F8FC`
 
-## The ecosystem (four connected products, one platform)
+## The ecosystem (three connected products, one platform)
 
 | Product | What it does |
 |---|---|
 | **Zekâ Learn** (§4) | Student dashboard, board→textbook→chapter→topic learning, AI Tutor, practice lab, progress |
 | **Zekâ Teach** (§5–6) | Lesson planner, examination paper generator (edit → approve → DOCX/PDF), worksheets, rubric answer evaluation with teacher override |
-| **Zekâ Schools** (§9) | Institution setup, student/teacher accounts, classes & sections, teacher assignment, academic analytics |
 | **Zekâ Intelligence** (§7–8) | Provider-independent AI layer: local knowledge engine (offline) + cloud providers, RAG grounding with sources & honest confidence |
 
 ## Quick start

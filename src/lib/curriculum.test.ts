@@ -44,7 +44,7 @@ describe('curriculum architecture (PRD §3)', () => {
   it('seed users cover all four roles with unique emails', () => {
     const db = seedDB();
     const roles = new Set(db.users.map((u) => u.role));
-    expect(roles).toEqual(new Set(['student', 'teacher', 'school_admin', 'platform_admin']));
+    expect(roles).toEqual(new Set(['student', 'teacher', 'platform_admin']));
     const emails = db.users.map((u) => u.email);
     expect(new Set(emails).size).toBe(emails.length);
   });

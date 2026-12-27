@@ -23,7 +23,7 @@ class User(Base):
     name = Column(String, nullable=False)
     email = Column(String, unique=True, index=True, nullable=False)
     password_hash = Column(String, nullable=False)
-    role = Column(String, nullable=False, default="student")  # student|teacher|school_admin|platform_admin
+    role = Column(String, nullable=False, default="student")  # student|teacher|platform_admin
     board_id = Column(String, default="punjab")
     class_level = Column(Integer, nullable=True)
     section = Column(String, nullable=True)

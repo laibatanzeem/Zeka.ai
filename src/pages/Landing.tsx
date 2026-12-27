@@ -15,7 +15,6 @@ interface Props {
 const DEMOS: { role: Role; email: string; label: string; desc: string }[] = [
   { role: 'student', email: 'student@zeka.ai', label: 'Student — Ayesha (Class 11)', desc: 'Learn, AI Tutor, practice & progress' },
   { role: 'teacher', email: 'teacher@zeka.ai', label: 'Teacher — Dr. Sana Tariq', desc: 'Lesson plans, paper generator, evaluation' },
-  { role: 'school_admin', email: 'school@zeka.ai', label: 'School Admin', desc: 'Institution, classes & analytics' },
   { role: 'platform_admin', email: 'admin@zeka.ai', label: 'Platform Admin', desc: 'Users, curriculum, AI & subscriptions' },
 ];
 
@@ -46,7 +45,6 @@ function GoogleG({ size = 18 }: { size?: number }) {
 const GOOGLE_DEMO_ACCOUNTS: { name: string; email: string; role: Role; desc: string; hue: number }[] = [
   { name: 'Ayesha Khan', email: 'ayesha.khan@gmail.com', role: 'student', desc: 'Student · Class 11', hue: 222 },
   { name: 'Dr. Sana Tariq', email: 'sana.tariq@gmail.com', role: 'teacher', desc: 'Teacher', hue: 280 },
-  { name: 'Principal Office', email: 'office@ggc.edu.pk', role: 'school_admin', desc: 'School administrator', hue: 200 },
 ];
 
 export default function Landing({ db, onLogin, onRegister, toast }: Props) {
@@ -250,7 +248,7 @@ export default function Landing({ db, onLogin, onRegister, toast }: Props) {
                 <input className="input" type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} style={{ marginBottom: 12 }} />
                 <label className="flabel">I am a</label>
                 <select className="input" value={role} onChange={(e) => setRole(e.target.value as Role)} style={{ marginBottom: 12 }}>
-                  <option value="student">Student</option><option value="teacher">Teacher</option><option value="school_admin">School administrator</option>
+                  <option value="student">Student</option><option value="teacher">Teacher</option>
                 </select>
                 {role === 'student' && (<><label className="flabel">Class</label>
                   <select className="input" value={cls} onChange={(e) => setCls(Number(e.target.value))} style={{ marginBottom: 12 }}>{[9, 10, 11, 12].map((c) => <option key={c} value={c}>Class {c}</option>)}</select></>)}

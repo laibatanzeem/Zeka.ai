@@ -7,7 +7,7 @@ Status key: ✅ working · 🟡 foundation/stub with real behaviour · ⏳ later
 - ✅ Web PWA app structure + FastAPI backend + PostgreSQL schema (SQLite dev fallback, `docker-compose.yml`)
 - ✅ Authentication (register/login, bcrypt in backend, JWT), password rules, deactivation
 - ✅ **Google Sign-In**: GIS button → backend-verified ID token (`/api/auth/google`, audience-checked, verified-email required), account linking by email, new students auto-created; demo chooser when no Client ID is configured
-- ✅ Roles & RBAC: student / teacher / school_admin / platform_admin with distinct navigation & API gates
+- ✅ Roles & RBAC: student / teacher / platform_admin with distinct navigation & API gates
 - ✅ Design system: brand colours, geometric-Z logo (SVG from supplied artwork), responsive, loading/empty states
 - ✅ Curriculum data model (board→textbook→chapter→topic→outcomes→questions), migrations via SQLAlchemy models
 
@@ -53,10 +53,10 @@ Status key: ✅ working · 🟡 foundation/stub with real behaviour · ⏳ later
 - 🟡 Local LLM runtime integration (llama.cpp/LiteRT-LM) — interface + routing ready; native builds next
 - 🟡 Device compatibility check — to run in native shells
 
-## Phase 7 — School Platform
-- ✅ Institution profile/session/plan, student & teacher account creation, activation toggles
-- ✅ Classes & sections, teacher+subject assignment
-- ✅ Analytics: class-wise & subject-wise accuracy, institution-wide weak topics, attempt trends
+## Phase 7 — School Platform — ⏹ removed Dec 2026
+- Zekâ Schools removed by maintainer decision to keep the launch simple (Learn + Teach first):
+  school_admin role, demo/Google accounts, Schools page, nav item and `/api/schools/me/analytics`
+  endpoint all excised (frontend purge migration cleans existing installs).
 
 ## Phase 8 — Advanced AI Assessment (§6) — ⏳ later, validated phase
 - 🟡 Data model + review workflow ready (confidence, flags, override, audit); OCR/segmentation/math-expression recognition intentionally deferred until typed evaluation is stable (§6.3).

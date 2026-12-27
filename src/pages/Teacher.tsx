@@ -42,7 +42,7 @@ export function TeacherDashboard(ctx: AppCtx) {
         <div className="card card-pad"><SectionTitle title="Student accuracy by subject" sub="From all attempts recorded in Zekâ Learn — spot weak topics early." /><BarChart data={accBySubject} /></div>
         <div className="card card-pad">
           <b>Your classes</b>
-          {myClasses.length === 0 ? <p className="muted small" style={{ marginTop: 8 }}>No class assignment yet. A school admin can assign you in Zekâ Schools.</p>
+          {myClasses.length === 0 ? <p className="muted small" style={{ marginTop: 8 }}>No class assignment yet — your classes will appear here once assigned.</p>
             : myClasses.map((c) => (
               <div key={c.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 0', borderBottom: '1px solid #EEF1FB' }}>
                 <span><b>Class {c.classLevel} — Section {c.section}</b><br /><span className="muted small">{c.subjectId ? subjectName(c.subjectId) : '—'}</span></span>

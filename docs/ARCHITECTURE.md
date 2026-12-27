@@ -10,7 +10,7 @@
                │ HTTPS / JWT
 ┌──────────────▼──────────── FastAPI (backend/) ──────────────────┐
 │ auth (bcrypt+JWT, RBAC) │ curriculum API │ attempts/progress    │
-│ papers/plans │ evaluation │ schools analytics │ admin/audit     │
+│ papers/plans │ evaluation                       │ admin/audit     │
 ├──────────────────────────────────────────────────────────────────┤
 │ AI service layer (provider-independent)                          │
 │  router (§7.4) → LocalKnowledgeProvider (offline RAG)            │

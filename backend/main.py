@@ -57,7 +57,7 @@ class RegisterIn(BaseModel):
     name: str
     email: str
     password: str = Field(min_length=6)
-    role: str = "student"  # student | teacher | school_admin (platform_admin is provisioned manually)
+    role: str = "student"  # student | teacher (platform_admin is provisioned manually)
     class_level: Optional[int] = None
     institution_id: Optional[str] = None
 
@@ -115,8 +115,8 @@ def health():
 
 @app.post("/api/auth/register", status_code=201)
 def register(body: RegisterIn, db: Session = Depends(get_db)):
-    if body.role == "platform_admin":
-        raise HTTPException(403, "Platform admin accounts are provisioned by the Zekâ team.")
+    if body.role not in ("student", "teacher"):
+        raise HTTPException(403, "Only student and teacher accounts can self-register; other roles are provisioned by the Zekâ team.")
     if db.query(models.User).filter(models.User.email == body.email.lower()).first():
         raise HTTPException(409, "An account with this email already exists.")
     u = models.User(name=body.name, email=body.email.lower(),
@@ -279,14 +279,3 @@ def admin_overview(db: Session = Depends(get_db), user: models.User = Depends(se
                      for u in db.query(models.AIUsage).all()],
     }
 
-
-@app.get("/api/schools/me/analytics")
-def school_analytics(db: Session = Depends(get_db), user: models.User = Depends(security.get_current_user)):
-    require_role(user, "school_admin", "teacher")
-    member_ids = [u.id for u in db.query(models.User).filter(models.User.institution_id == user.institution_id).all()]
-    attempts = db.query(models.Attempt).filter(models.Attempt.user_id.in_(member_ids), models.Attempt.correct.isnot(None)).all() if member_ids else []
-    by_subject: dict[str, list] = {}
-    for a in attempts:
-        by_subject.setdefault(a.subject_id, []).append(a)
-    return {"students": len(member_ids), "attempts": len(attempts),
-            "subject_accuracy_pct": {s: round(sum(1 for a in v if a.correct) / len(v) * 100) if v else 0 for s, v in by_subject.items()}}

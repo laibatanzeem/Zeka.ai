@@ -60,7 +60,7 @@ export function buildGoogleUser(
     passwordHash: 'google-managed-no-password', // password login disabled for Google accounts
     role: roleOverride ?? 'student',
     boardId: 'punjab',
-    classLevel: roleOverride === 'teacher' || roleOverride === 'school_admin' ? undefined : 11,
+    classLevel: roleOverride === 'teacher' ? undefined : 11,
     section: roleOverride === 'student' ? 'A' : undefined,
     language: 'en',
     avatarHue: 210 + (email.length * 37) % 120,

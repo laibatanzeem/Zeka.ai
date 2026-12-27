@@ -2,7 +2,7 @@ import React from 'react';
 
 /* Zekâ filled icon set (24x24, currentColor) — soft modern silhouettes used for app
    chrome (navigation, composer, actions). Subject glyphs without a filled version
-   (sigma, atom, brain, school) fall back to Lucide in ui.tsx Icon. */
+   (sigma, atom, brain) fall back to Lucide in ui.tsx Icon. */
 export const FILLED_ICONS: Record<string, React.ReactNode> = {
   dash: (<><rect x="4" y="4" width="7" height="7" rx="2" /><rect x="13" y="4" width="7" height="7" rx="2" /><rect x="4" y="13" width="7" height="7" rx="2" /><rect x="13" y="13" width="7" height="7" rx="2" /></>),
   home: (<path d="M12 3l9 8h-2.5v8.5a2 2 0 0 1-2 2h-2.8V15h-3.4v6.5H7.5a2 2 0 0 1-2-2V11H3z" />),

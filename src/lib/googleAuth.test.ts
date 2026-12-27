@@ -47,9 +47,9 @@ describe('Google account linking (PRD §10)', () => {
     expect(user.authProvider).toBe('google');
   });
 
-  it('honours an explicit role for school-provisioned Google accounts', () => {
-    const { user } = buildGoogleUser({ sub: '9', email: 'principal@school.edu', name: 'Principal' }, users, 'school_admin');
-    expect(user.role).toBe('school_admin');
+  it('honours an explicit teacher role for provisioned Google accounts', () => {
+    const { user } = buildGoogleUser({ sub: '9', email: 'teacher@campus.edu', name: 'Campus Teacher' }, users, 'teacher');
+    expect(user.role).toBe('teacher');
     expect(user.classLevel).toBeUndefined();
   });
 });
